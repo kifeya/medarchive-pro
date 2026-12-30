@@ -86,8 +86,6 @@ export function WaitingRoomView({
           step1: '01 · انتظار',
           step2: '02 · فحص',
           step3: '03 · منتهي ومؤرشف',
-          canHistory: 'عرض السجل فقط',
-          canHistoryRx: 'مريض واحد كحد أقصى · السجل + وصفة',
         }
       : lang === 'en'
         ? {
@@ -106,8 +104,6 @@ export function WaitingRoomView({
             step1: '01 · WAITING',
             step2: '02 · CONSULTATION',
             step3: '03 · COMPLETED',
-            canHistory: 'History access only',
-            canHistoryRx: 'Max 1 active · History + Rx',
           }
         : {
             hint: 'Glissez-déposez un patient entre les colonnes ou utilisez les boutons · 1 patient max en consultation · « Terminé » archive automatiquement.',
@@ -125,33 +121,27 @@ export function WaitingRoomView({
             step1: '01 · EN ATTENTE',
             step2: '02 · CONSULTATION',
             step3: '03 · TERMINÉ & ARCHIVÉ',
-            canHistory: 'Consultation de l’historique uniquement',
-            canHistoryRx: '1 patient max · Historique + ordonnance',
           };
 
   const columns: {
     status: WaitingStatus;
     title: string;
     eyebrow: string;
-    helper: string;
   }[] = [
     {
       status: 'waiting',
       title: t.waiting.colWaiting,
       eyebrow: ui.step1,
-      helper: ui.canHistory,
     },
     {
       status: 'in_consultation',
       title: t.waiting.colConsultation,
       eyebrow: ui.step2,
-      helper: ui.canHistoryRx,
     },
     {
       status: 'done',
       title: t.waiting.colDone,
       eyebrow: ui.step3,
-      helper: ui.archivedAuto,
     },
   ];
 
@@ -320,23 +310,20 @@ export function WaitingRoomView({
               }}
             >
               {/* Column Header */}
-              <header className="mb-4 flex items-start justify-between gap-2 px-1">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{
-                        backgroundColor:
-                          col.status === 'in_consultation'
-                            ? 'var(--accent)'
-                            : col.status === 'waiting'
-                              ? 'var(--ink-secondary)'
-                              : 'var(--ink-subtle)',
-                      }}
-                    />
-                    <h2 className="text-[14px] font-semibold text-ink">{col.title}</h2>
-                  </div>
-                  <p className="mt-1 text-[11px] text-ink-muted">{col.helper}</p>
+              <header className="mb-4 flex items-center justify-between gap-2 px-1">
+                <div className="flex items-center gap-2">
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{
+                      backgroundColor:
+                        col.status === 'in_consultation'
+                          ? 'var(--accent)'
+                          : col.status === 'waiting'
+                            ? 'var(--ink-secondary)'
+                            : 'var(--ink-subtle)',
+                    }}
+                  />
+                  <h2 className="text-[14px] font-semibold text-ink">{col.title}</h2>
                 </div>
                 <span
                   className={`badge font-mono tabular-nums ${
