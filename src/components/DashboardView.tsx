@@ -14,6 +14,7 @@ import type {
   Patient,
 } from '../types';
 import type { TranslationStrings } from '../i18n/translations';
+import { HeroDateClockCard } from './HeroDateClockCard';
 import {
   buildWhatsAppReminderUrl,
   formatDisplayDate,
@@ -154,14 +155,12 @@ export function DashboardView({
               <span className="text-ink-secondary">{db.clinic.doctorName}</span>
             </h1>
 
-            <div className="glass-rail shrink-0 self-start px-6 py-4 text-start lg:text-end">
-              <p className="font-mono text-2xl font-semibold leading-none tracking-[-0.03em] text-ink tabular-nums sm:text-[28px]">
-                {formatDisplayDate(today, lang)}
-              </p>
-              <p className="mt-2 font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-secondary sm:text-[13px]">
-                {db.clinic.city.toUpperCase()} · {db.clinic.orderNumber}
-              </p>
-            </div>
+            <HeroDateClockCard
+              city={db.clinic.city}
+              orderNumber={db.clinic.orderNumber}
+              lang={lang}
+              theme={theme}
+            />
           </div>
 
           {/* Row 2: Add Patient + Search grouped on the left */}
