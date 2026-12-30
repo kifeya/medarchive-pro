@@ -4,6 +4,7 @@ import {
   Archive,
   ArrowLeft,
   ArrowRight,
+  CalendarPlus,
   CheckCircle2,
   Clock,
   FilePlus2,
@@ -24,11 +25,14 @@ import type {
 } from '../types';
 import type { TranslationStrings } from '../i18n/translations';
 import {
+  addDaysIso,
   createId,
+  formatDisplayDate,
   formatDurationBetween,
   formatElapsed,
   formatTime,
   getInitials,
+  todayIsoDate,
 } from '../utils/helpers';
 
 interface WaitingRoomViewProps {
@@ -42,6 +46,10 @@ interface WaitingRoomViewProps {
     patch: Partial<Pick<AppointmentEntry, 'fee' | 'paymentMethod' | 'paymentStatus'>>
   ) => void;
   onRemoveAppointment: (aptId: string) => void;
+  onScheduleFollowUp: (
+    aptId: string,
+    payload: { date: string; time?: string; reason: string; notes?: string }
+  ) => void;
   onSelectPatient: (patient: Patient) => void;
   onNewPrescription: (patientId: string) => void;
   onOpenArchivedDoc: (docId: string) => void;
@@ -55,6 +63,7 @@ export function WaitingRoomView({
   onUpdateStatus,
   onUpdateBilling,
   onRemoveAppointment,
+  onScheduleFollowUp,
   onSelectPatient,
   onNewPrescription,
   onOpenArchivedDoc,
@@ -66,6 +75,13 @@ export function WaitingRoomView({
   const [fee, setFee] = useState(String(db.clinic.defaultFee));
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>('pending');
+
+  // Follow-up Rendez-vous modal state
+  const [rdvApt, setRdvApt] = useState<AppointmentEntry | null>(null);
+  const [rdvDate, setRdvDate] = useState('');
+  const [rdvTime, setRdvTime] = useState('09:30');
+  const [rdvReason, setRdvReason] = useState('');
+  const [rdvNotes, setRdvNotes] = useState('');
 
   // Drag-and-drop state
   const [draggedAptId, setDraggedAptId] = useState<string | null>(null);
@@ -106,6 +122,22 @@ export function WaitingRoomView({
           paid: 'مدفوع',
           unpaid: 'مستحق',
           dragTitle: 'اسحب لإعادة الترتيب أو النقل',
+          rdv: 'موعد',
+          rdvTitle: 'تحديد موعد مراقبة',
+          rdvDate: 'التاريخ',
+          rdvTime: 'الساعة',
+          rdvReason: 'سبب الموعد',
+          rdvReasonPlaceholder: 'مثال: مراقبة التحاليل، متابعة العلاج…',
+          rdvNotes: 'ملاحظات / توصيات للمريض',
+          rdvNotesPlaceholder: 'مثال: على الريق، إحضار التحاليل…',
+          rdvSave: 'حفظ الموعد',
+          rdvPrefix: 'مراقبة — ',
+          quickDays: [
+            { label: '+7 أيام', days: 7 },
+            { label: '+14 يوماً', days: 14 },
+            { label: '+شهر', days: 30 },
+            { label: '+3 أشهر', days: 90 },
+          ],
         }
       : lang === 'en'
         ? {
@@ -131,6 +163,22 @@ export function WaitingRoomView({
             paid: 'Paid',
             unpaid: 'Due',
             dragTitle: 'Drag to move between columns',
+            rdv: 'Appointment',
+            rdvTitle: 'Schedule follow-up appointment',
+            rdvDate: 'Date',
+            rdvTime: 'Time',
+            rdvReason: 'Reason / Purpose',
+            rdvReasonPlaceholder: 'e.g. Lab review, treatment follow-up…',
+            rdvNotes: 'Notes / Patient instructions',
+            rdvNotesPlaceholder: 'e.g. Fasting, bring previous lab results…',
+            rdvSave: 'Save appointment',
+            rdvPrefix: 'Follow-up — ',
+            quickDays: [
+              { label: '+7d', days: 7 },
+              { label: '+14d', days: 14 },
+              { label: '+1 mo', days: 30 },
+              { label: '+3 mo', days: 90 },
+            ],
           }
         : {
             hint: 'Glissez-déposez un patient entre les colonnes ou utilisez les boutons · 1 patient max en consultation · « Terminé » archive automatiquement.',
@@ -155,6 +203,22 @@ export function WaitingRoomView({
             paid: 'Payé',
             unpaid: 'À payer',
             dragTitle: 'Glisser pour déplacer',
+            rdv: 'Rendez-vous',
+            rdvTitle: 'Planifier un rendez-vous',
+            rdvDate: 'Date',
+            rdvTime: 'Heure',
+            rdvReason: 'Motif du rendez-vous',
+            rdvReasonPlaceholder: 'Ex. Contrôle bilan, suivi traitement…',
+            rdvNotes: 'Notes / Consignes patient',
+            rdvNotesPlaceholder: 'Ex. À jeun, apporter analyse HbA1c…',
+            rdvSave: 'Enregistrer le rendez-vous',
+            rdvPrefix: 'Contrôle — ',
+            quickDays: [
+              { label: '+7j', days: 7 },
+              { label: '+14j', days: 14 },
+              { label: '+1 mois', days: 30 },
+              { label: '+3 mois', days: 90 },
+            ],
           };
 
   const columns: {
@@ -186,6 +250,26 @@ export function WaitingRoomView({
   const activeConsultPatientName = activeConsultationApt
     ? patientMap.get(activeConsultationApt.patientId)?.fullName ?? 'Patient'
     : '';
+
+  const openRdvModal = (apt: AppointmentEntry) => {
+    setRdvApt(apt);
+    setRdvDate(apt.followUpDate || addDaysIso(todayIsoDate(), 14));
+    setRdvTime(apt.followUpTime || '09:30');
+    setRdvReason(apt.followUpReason || `${ui.rdvPrefix}${apt.reason}`);
+    setRdvNotes(apt.followUpNotes || '');
+  };
+
+  const handleSaveRdv = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rdvApt || !rdvDate || !rdvReason.trim()) return;
+    onScheduleFollowUp(rdvApt.id, {
+      date: rdvDate,
+      time: rdvTime.trim() || undefined,
+      reason: rdvReason.trim(),
+      notes: rdvNotes.trim() || undefined,
+    });
+    setRdvApt(null);
+  };
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -687,6 +771,31 @@ export function WaitingRoomView({
                                 )}
                               </div>
 
+                              <button
+                                type="button"
+                                id={`apt-rdv-${apt.id}`}
+                                onClick={() => openRdvModal(apt)}
+                                className="btn-secondary h-8 w-full justify-center gap-1.5 px-2.5 text-xs"
+                                style={
+                                  apt.followUpDate
+                                    ? {
+                                        borderColor: 'var(--accent-border)',
+                                        backgroundColor: 'var(--accent-soft)',
+                                        color: 'var(--accent)',
+                                      }
+                                    : undefined
+                                }
+                              >
+                                <CalendarPlus className="h-3.5 w-3.5 shrink-0" />
+                                <span className="whitespace-nowrap">
+                                  {apt.followUpDate
+                                    ? `${lang === 'ar' ? 'موعد' : lang === 'en' ? 'Appt' : 'RDV'} · ${formatDisplayDate(apt.followUpDate, lang)}${
+                                        apt.followUpTime ? ` · ${apt.followUpTime}` : ''
+                                      }`
+                                    : ui.rdv}
+                                </span>
+                              </button>
+
                               <div className="flex items-center gap-1.5">
                                 <button
                                   type="button"
@@ -911,6 +1020,151 @@ export function WaitingRoomView({
           </form>
         </div>
       )}
+
+      {/* Schedule Follow-Up Rendez-vous Modal */}
+      {rdvApt && (() => {
+        const rdvPatient = patientMap.get(rdvApt.patientId);
+        return (
+          <div
+            className="fixed inset-0 z-[95] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in"
+            onClick={() => setRdvApt(null)}
+          >
+            <form
+              id="modal-rdv-form"
+              onSubmit={handleSaveRdv}
+              onClick={(e) => e.stopPropagation()}
+              className="glass-modal w-full max-w-md space-y-4 p-6 animate-slide-up"
+              role="dialog"
+              aria-modal="true"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
+                    style={{
+                      backgroundColor: 'var(--accent-soft)',
+                      borderColor: 'var(--accent-border)',
+                      color: 'var(--accent)',
+                    }}
+                  >
+                    <CalendarPlus className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h2 className="type-h2 text-ink">{ui.rdvTitle}</h2>
+                    {rdvPatient && (
+                      <p className="text-xs text-ink-muted">
+                        {rdvPatient.fullName}
+                        {rdvPatient.phone ? ` · ${rdvPatient.phone}` : ''}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setRdvApt(null)}
+                  className="rounded-lg p-1.5 text-ink-muted hover:bg-surface-muted"
+                  aria-label="Close"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Quick-pick date chips */}
+              <div className="flex flex-wrap gap-1.5">
+                {ui.quickDays.map((q) => {
+                  const targetDate = addDaysIso(todayIsoDate(), q.days);
+                  const active = rdvDate === targetDate;
+                  return (
+                    <button
+                      key={q.days}
+                      type="button"
+                      id={`rdv-quick-${q.days}`}
+                      onClick={() => setRdvDate(targetDate)}
+                      className={`badge cursor-pointer border px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                        active ? 'chip-accent' : 'border-line bg-surface-muted text-ink-secondary hover:border-line-strong'
+                      }`}
+                    >
+                      {q.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="label-text" htmlFor="rdv-date">
+                    {ui.rdvDate}
+                  </label>
+                  <input
+                    id="rdv-date"
+                    type="date"
+                    min={todayIsoDate()}
+                    value={rdvDate}
+                    onChange={(e) => setRdvDate(e.target.value)}
+                    className="input-field font-mono tabular-nums"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="label-text" htmlFor="rdv-time">
+                    {ui.rdvTime}
+                  </label>
+                  <input
+                    id="rdv-time"
+                    type="time"
+                    value={rdvTime}
+                    onChange={(e) => setRdvTime(e.target.value)}
+                    className="input-field font-mono tabular-nums"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="label-text" htmlFor="rdv-reason">
+                  {ui.rdvReason}
+                </label>
+                <input
+                  id="rdv-reason"
+                  type="text"
+                  value={rdvReason}
+                  onChange={(e) => setRdvReason(e.target.value)}
+                  placeholder={ui.rdvReasonPlaceholder}
+                  className="input-field"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="label-text" htmlFor="rdv-notes">
+                  {ui.rdvNotes}
+                </label>
+                <textarea
+                  id="rdv-notes"
+                  rows={2}
+                  value={rdvNotes}
+                  onChange={(e) => setRdvNotes(e.target.value)}
+                  placeholder={ui.rdvNotesPlaceholder}
+                  className="input-field resize-none"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setRdvApt(null)}
+                  className="btn-secondary"
+                >
+                  {t.common.cancel}
+                </button>
+                <button type="submit" id="btn-submit-rdv" className="btn-primary">
+                  <CalendarPlus className="h-4 w-4" />
+                  <span>{ui.rdvSave}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        );
+      })()}
     </div>
   );
 }

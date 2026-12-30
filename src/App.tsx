@@ -318,6 +318,24 @@ export function App() {
     setDb(dbService.removeAppointment(db, aptId, currentUser));
   };
 
+  const handleScheduleFollowUp = (
+    aptId: string,
+    payload: { date: string; time?: string; reason: string; notes?: string }
+  ) => {
+    const target = db.appointments.find((a) => a.id === aptId);
+    const patientName = db.patients.find((p) => p.id === target?.patientId)?.fullName ?? 'Patient';
+    const result = dbService.scheduleFollowUp(db, aptId, payload, currentUser);
+    setDb(result.db);
+    notify(
+      'success',
+      lang === 'ar'
+        ? `تم تحديد موعد لـ ${patientName} يوم ${payload.date}${payload.time ? ` على الساعة ${payload.time}` : ''}.`
+        : lang === 'en'
+          ? `Follow-up scheduled for ${patientName} on ${payload.date}${payload.time ? ` at ${payload.time}` : ''}.`
+          : `Rendez-vous planifié pour ${patientName} le ${payload.date}${payload.time ? ` à ${payload.time}` : ''}.`
+    );
+  };
+
   const handleSaveTemplate = (tpl: PrescriptionTemplate, isNew: boolean) => {
     setDb(dbService.upsertTemplate(db, tpl, currentUser, isNew));
     notify('success', `Modèle « ${tpl.name} » enregistré.`);
@@ -396,6 +414,7 @@ export function App() {
           onUpdateStatus={handleUpdateAptStatus}
           onUpdateBilling={handleUpdateAptBilling}
           onRemoveAppointment={handleRemoveApt}
+          onScheduleFollowUp={handleScheduleFollowUp}
           onSelectPatient={openPatient}
           onNewPrescription={(pid) => setRxModal({ open: true, patientId: pid })}
           onOpenArchivedDoc={(docId) => {

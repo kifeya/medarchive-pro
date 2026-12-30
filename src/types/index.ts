@@ -193,6 +193,11 @@ export interface AppointmentEntry {
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
   archivedDocumentId?: string;
+  followUpDate?: string;
+  followUpTime?: string;
+  followUpReason?: string;
+  followUpNotes?: string;
+  followUpDocumentId?: string;
   notes?: string;
 }
 

@@ -575,6 +575,94 @@ export const dbService = {
     return next;
   },
 
+  scheduleFollowUp(
+    db: MedArchiveDatabase,
+    aptId: string,
+    payload: { date: string; time?: string; reason: string; notes?: string },
+    actor: UserAccount
+  ): { db: MedArchiveDatabase; followUpDoc?: ClinicalDocument } {
+    const target = db.appointments.find((a) => a.id === aptId);
+    if (!target) return { db };
+    const patient = db.patients.find((p) => p.id === target.patientId);
+    const patientName = patient?.fullName ?? 'Patient';
+    const now = new Date().toISOString();
+
+    const bodyLines = [
+      `Date du rendez-vous : ${payload.date}${payload.time ? ` à ${payload.time}` : ''}`,
+      `Motif : ${payload.reason}`,
+      ...(payload.notes?.trim() ? [`Consignes : ${payload.notes.trim()}`] : []),
+    ];
+
+    let docId = target.followUpDocumentId;
+    let documents = db.documents;
+    let followUpDoc: ClinicalDocument | undefined;
+
+    if (!docId || !db.documents.some((d) => d.id === docId)) {
+      docId = createId('rdv');
+      followUpDoc = {
+        id: docId,
+        patientId: target.patientId,
+        type: 'note',
+        inputMode: 'manual',
+        title: `Rendez-vous — ${payload.reason}`,
+        date: todayIsoDate(),
+        city: db.clinic.city,
+        paperSize: 'A4',
+        bodyText: bodyLines.join('\n'),
+        notes: payload.notes?.trim() || undefined,
+        followUpDate: payload.date,
+        tags: ['rendez-vous', 'contrôle', 'suivi'],
+        createdByUserId: actor.id,
+        createdByName: actor.name,
+        createdAt: now,
+        updatedAt: now,
+        deletedAt: null,
+      };
+      documents = [followUpDoc, ...db.documents];
+    } else {
+      documents = db.documents.map((d) => {
+        if (d.id !== docId) return d;
+        followUpDoc = {
+          ...d,
+          title: `Rendez-vous — ${payload.reason}`,
+          bodyText: bodyLines.join('\n'),
+          notes: payload.notes?.trim() || undefined,
+          followUpDate: payload.date,
+          deletedAt: null,
+          updatedAt: now,
+        };
+        return followUpDoc;
+      });
+    }
+
+    const next: MedArchiveDatabase = {
+      ...db,
+      documents,
+      appointments: db.appointments.map((a) =>
+        a.id === aptId
+          ? {
+              ...a,
+              followUpDate: payload.date,
+              followUpTime: payload.time?.trim() || undefined,
+              followUpReason: payload.reason,
+              followUpNotes: payload.notes?.trim() || undefined,
+              followUpDocumentId: docId,
+            }
+          : a
+      ),
+      auditLogs: this.appendAudit(
+        db,
+        actor,
+        'create',
+        'appointment',
+        aptId,
+        `Rendez-vous planifié pour ${patientName} le ${payload.date}${payload.time ? ` à ${payload.time}` : ''}`
+      ),
+    };
+    this.save(next);
+    return { db: next, followUpDoc };
+  },
+
   removeAppointment(db: MedArchiveDatabase, aptId: string, actor: UserAccount): MedArchiveDatabase {
     const next: MedArchiveDatabase = {
       ...db,
