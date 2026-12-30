@@ -93,6 +93,32 @@ export function minutesSince(isoStr?: string): number {
   return Math.max(0, Math.round(diff / 60000));
 }
 
+export function formatElapsed(isoStr?: string, nowMs: number = Date.now()): string {
+  if (!isoStr) return '00:00';
+  const startMs = new Date(isoStr).getTime();
+  if (Number.isNaN(startMs)) return '00:00';
+  const totalSec = Math.max(0, Math.floor((nowMs - startMs) / 1000));
+  const hrs = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  if (hrs > 0) {
+    return `${hrs}h ${String(mins).padStart(2, '0')}m`;
+  }
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+export function formatDurationBetween(startIso?: string, endIso?: string): string {
+  if (!startIso || !endIso) return '—';
+  const s = new Date(startIso).getTime();
+  const e = new Date(endIso).getTime();
+  if (Number.isNaN(s) || Number.isNaN(e)) return '—';
+  const totalMins = Math.max(1, Math.round((e - s) / 60000));
+  const hrs = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  if (hrs > 0) return `${hrs}h ${String(mins).padStart(2, '0')}m`;
+  return `${totalMins} min`;
+}
+
 export function daysRemainingInTrash(deletedAt?: string | null): number {
   if (!deletedAt) return 30;
   const elapsedDays = (Date.now() - new Date(deletedAt).getTime()) / (1000 * 60 * 60 * 24);

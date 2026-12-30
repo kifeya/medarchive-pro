@@ -188,6 +188,7 @@ export interface AppointmentEntry {
   arrivedAt: string;
   startedAt?: string;
   completedAt?: string;
+  stageEnteredAt?: string;
   fee: number;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;

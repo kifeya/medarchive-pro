@@ -425,8 +425,18 @@ export const dbService = {
 
     const patient = db.patients.find((p) => p.id === target.patientId);
     const patientName = patient?.fullName ?? 'Patient';
-    const startedAt = status === 'in_consultation' ? target.startedAt || now : target.startedAt;
-    const completedAt = status === 'done' ? now : target.completedAt;
+    const stageChanged = target.status !== status;
+    // Reset timer to 0 on every stage change (each timer tracks ONLY its current section)
+    const stageEnteredAt = stageChanged ? now : target.stageEnteredAt || now;
+    const startedAt =
+      status === 'in_consultation'
+        ? stageChanged
+          ? now
+          : target.startedAt || now
+        : status === 'waiting'
+          ? undefined
+          : target.startedAt;
+    const completedAt = status === 'done' ? now : status === 'waiting' ? undefined : target.completedAt;
 
     let archivedDoc: ClinicalDocument | undefined;
     let newlyArchived = false;
@@ -434,14 +444,14 @@ export const dbService = {
     let archivedDocumentId = target.archivedDocumentId;
 
     if (status === 'done') {
-      const startRef = target.startedAt || target.arrivedAt;
+      const startRef = target.startedAt || target.stageEnteredAt || target.arrivedAt;
       const durationMin = Math.max(
         1,
         Math.round((new Date(now).getTime() - new Date(startRef).getTime()) / 60000)
       );
       const summaryLines = [
         `Motif : ${target.reason}`,
-        `Arrivée : ${formatTime(target.arrivedAt)}${target.startedAt ? ` · Appel : ${formatTime(target.startedAt)}` : ''} · Fin : ${formatTime(now)} (${durationMin} min)`,
+        `Arrivée : ${formatTime(target.arrivedAt)}${target.startedAt ? ` · Début consultation : ${formatTime(target.startedAt)}` : ''} · Fin : ${formatTime(now)} (${durationMin} min)`,
         `Priorité : ${target.priority === 'urgent' ? 'Urgent' : 'Normal'}`,
         `Honoraires : ${target.fee.toFixed(2)} ${db.clinic.currency} (${target.paymentMethod.toUpperCase()} — ${target.paymentStatus === 'paid' ? 'Payé' : target.paymentStatus === 'cnam_pending' ? 'Tiers payant' : 'En attente'})`,
       ];
@@ -509,6 +519,7 @@ export const dbService = {
           status,
           startedAt,
           completedAt,
+          stageEnteredAt,
           archivedDocumentId,
         };
       }),

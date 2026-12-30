@@ -290,9 +290,17 @@ export function DashboardView({
                         <p className="text-xs leading-relaxed text-ink-muted">
                           {apt.reason}{' '}
                           <span className="mx-1.5 text-ink-subtle">·</span>
-                          <span className="font-mono tabular-nums text-ink-secondary">
-                            {formatTime(apt.arrivedAt)} ({minutesSince(apt.arrivedAt)} min)
-                          </span>
+                          {(() => {
+                            const sectionStart =
+                              apt.status === 'in_consultation'
+                                ? apt.stageEnteredAt || apt.startedAt || apt.arrivedAt
+                                : apt.stageEnteredAt || apt.arrivedAt;
+                            return (
+                              <span className="font-mono tabular-nums text-ink-secondary">
+                                {formatTime(sectionStart)} ({minutesSince(sectionStart)} min)
+                              </span>
+                            );
+                          })()}
                         </p>
                       </div>
 

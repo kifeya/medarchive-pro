@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Archive,
@@ -23,7 +23,13 @@ import type {
   WaitingStatus,
 } from '../types';
 import type { TranslationStrings } from '../i18n/translations';
-import { createId, formatTime, minutesSince } from '../utils/helpers';
+import {
+  createId,
+  formatDurationBetween,
+  formatElapsed,
+  formatTime,
+  getInitials,
+} from '../utils/helpers';
 
 interface WaitingRoomViewProps {
   db: MedArchiveDatabase;
@@ -65,6 +71,13 @@ export function WaitingRoomView({
   const [draggedAptId, setDraggedAptId] = useState<string | null>(null);
   const [dragOverStatus, setDragOverStatus] = useState<WaitingStatus | null>(null);
 
+  // Live 1s tick for crisp single-section timers (resets to 00:00 on every stage move)
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNowTick(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
   const activePatients = db.patients.filter((p) => !p.deletedAt);
   const patientMap = new Map(activePatients.map((p) => [p.id, p]));
 
@@ -79,13 +92,20 @@ export function WaitingRoomView({
           terminate: 'إنهاء',
           reopen: 'استئناف',
           archivedAuto: 'مؤرشف تلقائياً',
-          viewArchive: 'عرض الأرشيف',
+          viewArchive: 'الأرشيف',
           dropHere: 'أفلت المريض هنا',
           roomBusyDrop: (name: string) => `قاعة الفحص مشغولة — ${name} قيد الفحص (الحد الأقصى 1)`,
           roomBusyTip: (name: string) => `${name} قيد الفحص حالياً. أنهِ الفحص أو أعده للانتظار أولاً.`,
           step1: '01 · انتظار',
           step2: '02 · فحص',
           step3: '03 · منتهي ومؤرشف',
+          waitTimer: 'الانتظار',
+          consultTimer: 'الفحص',
+          doneTimer: 'المدة',
+          fees: 'الأتعاب',
+          paid: 'مدفوع',
+          unpaid: 'مستحق',
+          dragTitle: 'اسحب لإعادة الترتيب أو النقل',
         }
       : lang === 'en'
         ? {
@@ -104,6 +124,13 @@ export function WaitingRoomView({
             step1: '01 · WAITING',
             step2: '02 · CONSULTATION',
             step3: '03 · COMPLETED',
+            waitTimer: 'Waiting',
+            consultTimer: 'In session',
+            doneTimer: 'Duration',
+            fees: 'Fees',
+            paid: 'Paid',
+            unpaid: 'Due',
+            dragTitle: 'Drag to move between columns',
           }
         : {
             hint: 'Glissez-déposez un patient entre les colonnes ou utilisez les boutons · 1 patient max en consultation · « Terminé » archive automatiquement.',
@@ -121,6 +148,13 @@ export function WaitingRoomView({
             step1: '01 · EN ATTENTE',
             step2: '02 · CONSULTATION',
             step3: '03 · TERMINÉ & ARCHIVÉ',
+            waitTimer: 'Attente',
+            consultTimer: 'En cours',
+            doneTimer: 'Durée',
+            fees: 'Honoraires',
+            paid: 'Payé',
+            unpaid: 'À payer',
+            dragTitle: 'Glisser pour déplacer',
           };
 
   const columns: {
@@ -157,13 +191,15 @@ export function WaitingRoomView({
     e.preventDefault();
     const patientId = selectedPatientId || activePatients[0]?.id;
     if (!patientId || !reason.trim()) return;
+    const nowIso = new Date().toISOString();
     onAddAppointment({
       id: createId('apt'),
       patientId,
       reason: reason.trim(),
       status: 'waiting',
       priority,
-      arrivedAt: new Date().toISOString(),
+      arrivedAt: nowIso,
+      stageEnteredAt: nowIso,
       fee: Number(fee) || db.clinic.defaultFee,
       paymentMethod,
       paymentStatus,
@@ -361,8 +397,50 @@ export function WaitingRoomView({
                 ) : (
                   items.map((apt) => {
                     const pt = patientMap.get(apt.patientId);
-                    const waitMins = minutesSince(apt.arrivedAt);
                     const isDragging = draggedAptId === apt.id;
+                    const isUrgent = apt.priority === 'urgent' && col.status !== 'done';
+                    const isConsulting = col.status === 'in_consultation';
+                    const isDone = col.status === 'done';
+
+                    // Per-section timer anchor: resets to 00:00 on every stage move
+                    const sectionStartIso = isConsulting
+                      ? apt.stageEnteredAt || apt.startedAt || apt.arrivedAt
+                      : isDone
+                        ? apt.completedAt || apt.stageEnteredAt || apt.arrivedAt
+                        : apt.stageEnteredAt || apt.arrivedAt;
+
+                    const timerLabel = isConsulting
+                      ? ui.consultTimer
+                      : isDone
+                        ? ui.doneTimer
+                        : ui.waitTimer;
+
+                    const timerValue = isDone
+                      ? apt.startedAt && apt.completedAt
+                        ? formatDurationBetween(apt.startedAt, apt.completedAt)
+                        : '—'
+                      : formatElapsed(sectionStartIso, nowTick);
+
+                    const paymentDotColor =
+                      apt.paymentStatus === 'paid'
+                        ? 'var(--accent)'
+                        : apt.paymentStatus === 'cnam_pending'
+                          ? 'var(--ink-muted)'
+                          : '#d97706';
+
+                    const paymentTextColor =
+                      apt.paymentStatus === 'paid'
+                        ? 'var(--accent)'
+                        : apt.paymentStatus === 'cnam_pending'
+                          ? 'var(--ink-secondary)'
+                          : 'var(--alert-amber-ink)';
+
+                    const paymentLabel =
+                      apt.paymentStatus === 'paid'
+                        ? ui.paid
+                        : apt.paymentStatus === 'cnam_pending'
+                          ? 'CNAM'
+                          : ui.unpaid;
 
                     return (
                       <article
@@ -371,87 +449,143 @@ export function WaitingRoomView({
                         draggable
                         onDragStart={(e) => handleDragStart(e, apt.id)}
                         onDragEnd={handleDragEnd}
-                        className={`card group cursor-grab p-4 transition-all duration-150 active:cursor-grabbing ${
-                          isDragging ? 'scale-[0.98] opacity-40' : 'hover:shadow-elevated'
+                        className={`group relative flex cursor-grab flex-col gap-3 rounded-2xl border bg-[var(--bg-elevated)] p-4 backdrop-blur-xl transition-all duration-150 active:cursor-grabbing ${
+                          isDragging
+                            ? 'scale-[0.98] opacity-40'
+                            : 'hover:shadow-elevated'
                         }`}
-                        style={
-                          apt.priority === 'urgent' && col.status !== 'done'
-                            ? { borderColor: 'var(--alert-red-border)' }
-                            : undefined
-                        }
+                        style={{
+                          borderColor: isUrgent
+                            ? 'var(--alert-red-border)'
+                            : isConsulting
+                              ? 'var(--accent-border)'
+                              : 'var(--border-hairline)',
+                          boxShadow: isConsulting
+                            ? '0 14px 28px -18px rgba(15, 118, 110, 0.32), var(--shadow-card)'
+                            : 'var(--shadow-card)',
+                        }}
                       >
-                        {/* Top row: Drag handle + Patient name + Remove */}
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex min-w-0 items-start gap-2">
-                            <span
-                              className="mt-0.5 shrink-0 text-ink-subtle transition-colors group-hover:text-ink-secondary"
-                              title="Glisser-déposer"
-                              aria-hidden="true"
-                            >
-                              <GripVertical className="h-4 w-4" />
-                            </span>
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() => pt && onSelectPatient(pt)}
-                                  className="truncate text-sm font-semibold text-ink hover:underline"
-                                >
-                                  {pt?.fullName ?? 'Patient'}
-                                </button>
-                                {apt.priority === 'urgent' && col.status !== 'done' && (
-                                  <span className="badge chip-allergy">
-                                    <AlertTriangle className="h-3 w-3" />
+                        {/* Zone 1: Drag Grip + Initials Orb + Name/Reason + Delete */}
+                        <div className="flex items-start gap-2.5">
+                          <span
+                            className="mt-2.5 -ms-1 shrink-0 text-ink-subtle/70 transition-colors group-hover:text-ink-secondary"
+                            title={ui.dragTitle}
+                            aria-hidden="true"
+                          >
+                            <GripVertical className="h-3.5 w-3.5" />
+                          </span>
+
+                          <div
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-[11.5px] font-semibold tracking-wide"
+                            style={{
+                              backgroundColor: isUrgent
+                                ? 'var(--alert-red-bg)'
+                                : isConsulting
+                                  ? 'var(--accent-soft)'
+                                  : 'var(--bg-sunken)',
+                              borderColor: isUrgent
+                                ? 'var(--alert-red-border)'
+                                : isConsulting
+                                  ? 'var(--accent-border)'
+                                  : 'var(--border-hairline)',
+                              color: isUrgent
+                                ? 'var(--alert-red-ink)'
+                                : isConsulting
+                                  ? 'var(--accent)'
+                                  : 'var(--ink-secondary)',
+                            }}
+                          >
+                            {getInitials(pt?.fullName ?? 'P')}
+                          </div>
+
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => pt && onSelectPatient(pt)}
+                                className="truncate text-start text-[14px] font-semibold leading-tight tracking-[-0.012em] text-ink hover:underline"
+                              >
+                                {pt?.fullName ?? 'Patient'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onRemoveAppointment(apt.id)}
+                                className="-me-1 shrink-0 rounded-lg p-1 text-ink-subtle opacity-60 transition-all hover:bg-red-50 hover:text-red-600 hover:opacity-100"
+                                title="Retirer de la file"
+                                aria-label="Retirer de la file"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                            <p className="mt-0.5 truncate text-xs text-ink-muted">{apt.reason}</p>
+                            {(isUrgent || isDone) && (
+                              <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                                {isUrgent && (
+                                  <span className="badge chip-allergy py-0 text-[10px]">
+                                    <AlertTriangle className="h-2.5 w-2.5" />
                                     {t.common.urgent}
                                   </span>
                                 )}
-                                {col.status === 'done' && (
-                                  <span className="badge chip-accent">
-                                    <Archive className="h-3 w-3" />
+                                {isDone && (
+                                  <span className="badge chip-accent py-0 text-[10px]">
+                                    <Archive className="h-2.5 w-2.5" />
                                     {ui.archivedAuto}
                                   </span>
                                 )}
                               </div>
-                              <p className="mt-1 text-xs leading-snug text-ink-muted">
-                                {apt.reason}
-                              </p>
-                            </div>
+                            )}
                           </div>
-
-                          <button
-                            type="button"
-                            onClick={() => onRemoveAppointment(apt.id)}
-                            className="shrink-0 rounded-lg p-1 text-ink-subtle transition-colors hover:bg-red-50 hover:text-red-600"
-                            title="Retirer de la file"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
                         </div>
 
-                        {/* Allergy Badges */}
+                        {/* Zone 2: Clean Allergy Alert Strip */}
                         {pt && pt.allergies.length > 0 && (
-                          <div className="mt-2.5 flex flex-wrap gap-1 ps-6">
+                          <div className="flex flex-wrap gap-1">
                             {pt.allergies.map((alg) => (
-                              <span key={alg} className="badge chip-allergy py-0 text-[10.5px]">
-                                <AlertTriangle className="h-2.5 w-2.5" />
-                                {alg}
+                              <span
+                                key={alg}
+                                className="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10.5px] font-medium"
+                                style={{
+                                  backgroundColor: 'var(--alert-red-bg)',
+                                  borderColor: 'var(--alert-red-border)',
+                                  color: 'var(--alert-red-ink)',
+                                }}
+                              >
+                                <AlertTriangle className="h-2.5 w-2.5 shrink-0" />
+                                <span>{alg}</span>
                               </span>
                             ))}
                           </div>
                         )}
 
-                        {/* Time & Payment Row */}
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5 text-xs text-ink-muted">
-                          <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                            <Clock className="h-3.5 w-3.5 text-ink-subtle" />
-                            {formatTime(apt.arrivedAt)}
-                            {col.status !== 'done' && (
-                              <span className="font-semibold text-ink-secondary">
-                                ({waitMins} min)
+                        {/* Zone 3: Unified Hairline Telemetry Strip (Single-Section Timer + Fees) */}
+                        <div className="grid grid-cols-[1.15fr_0.85fr] divide-x divide-line overflow-hidden rounded-xl border border-line bg-surface-muted/80 rtl:divide-x-reverse">
+                          {/* Cell 1: Active Section Timer ONLY */}
+                          <div className="flex flex-col gap-0.5 px-2.5 py-2">
+                            <span className="flex items-center gap-1 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-ink-subtle">
+                              {isConsulting ? (
+                                <span
+                                  className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full"
+                                  style={{ backgroundColor: 'var(--accent)' }}
+                                />
+                              ) : (
+                                <Clock className="h-2.5 w-2.5 shrink-0" />
+                              )}
+                              <span className="truncate">{timerLabel}</span>
+                              <span className="ms-auto shrink-0 font-mono font-normal tracking-normal text-ink-subtle/90 tabular-nums">
+                                {formatTime(sectionStartIso)}
                               </span>
-                            )}
-                          </span>
+                            </span>
+                            <span
+                              id={`apt-timer-${apt.id}`}
+                              dir="ltr"
+                              className="inline-block self-start font-mono text-[13.5px] font-semibold leading-tight tabular-nums"
+                              style={{ color: isConsulting ? 'var(--accent)' : 'var(--ink-primary)' }}
+                            >
+                              {timerValue}
+                            </span>
+                          </div>
 
+                          {/* Cell 2: Clickable Fee & Payment Status */}
                           <button
                             type="button"
                             onClick={() =>
@@ -459,86 +593,107 @@ export function WaitingRoomView({
                                 paymentStatus: apt.paymentStatus === 'paid' ? 'pending' : 'paid',
                               })
                             }
-                            className={`badge cursor-pointer font-mono tabular-nums transition-opacity hover:opacity-80 ${
-                              apt.paymentStatus === 'paid'
-                                ? 'chip-accent'
-                                : apt.paymentStatus === 'cnam_pending'
-                                  ? 'chip-neutral'
-                                  : 'chip-chronic'
-                            }`}
+                            className="flex flex-col gap-0.5 px-2.5 py-2 text-start transition-colors hover:bg-white/40 dark:hover:bg-white/[0.04]"
+                            title="Basculer Payé / À payer"
                           >
-                            {apt.fee} {db.clinic.currency} ·{' '}
-                            {apt.paymentStatus === 'paid'
-                              ? 'Payé'
-                              : apt.paymentStatus === 'cnam_pending'
-                                ? 'CNAM'
-                                : 'À payer'}
+                            <span className="flex items-center gap-1 text-[9.5px] font-semibold uppercase tracking-[0.06em]">
+                              <span
+                                className="h-1.5 w-1.5 shrink-0 rounded-full"
+                                style={{ backgroundColor: paymentDotColor }}
+                              />
+                              <span className="truncate" style={{ color: paymentTextColor }}>
+                                {paymentLabel}
+                              </span>
+                            </span>
+                            <span
+                              dir="ltr"
+                              className="inline-block self-start whitespace-nowrap font-mono text-[13.5px] font-semibold leading-tight text-ink tabular-nums"
+                            >
+                              {apt.fee}{' '}
+                              <span className="text-[10.5px] font-medium text-ink-muted">
+                                {db.clinic.currency}
+                              </span>
+                            </span>
                           </button>
                         </div>
 
-                        {/* Stage-Specific Action Controls (Historique only in En attente; Historique + Ordonnance + Terminer in Consultation; Archive + Reopen in Terminé) */}
-                        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                          {/* Always allow viewing Historique */}
-                          {pt && (
-                            <button
-                              type="button"
-                              id={`apt-history-${apt.id}`}
-                              onClick={() => onSelectPatient(pt)}
-                              className="btn-secondary h-8 px-2.5 text-xs"
-                            >
-                              <History className="h-3.5 w-3.5 text-ink-muted" />
-                              <span>{ui.history}</span>
-                            </button>
-                          )}
-
-                          {/* EN ATTENTE: Can ONLY view Historique + Move to Consultation */}
+                        {/* Zone 4: Balanced Stage-Specific Action Dock */}
+                        <div className="flex flex-col gap-1.5">
+                          {/* EN ATTENTE */}
                           {col.status === 'waiting' && (
-                            <button
-                              type="button"
-                              id={`apt-to-consult-${apt.id}`}
-                              disabled={Boolean(activeConsultationApt)}
-                              title={
-                                activeConsultationApt
-                                  ? ui.roomBusyTip(activeConsultPatientName)
-                                  : undefined
-                              }
-                              onClick={() => onUpdateStatus(apt.id, 'in_consultation')}
-                              className="btn-primary ms-auto h-8 px-3 text-xs"
-                            >
-                              <span>{ui.toConsult}</span>
-                              {lang === 'ar' ? (
-                                <ArrowLeft className="h-3.5 w-3.5" />
-                              ) : (
-                                <ArrowRight className="h-3.5 w-3.5" />
-                              )}
-                            </button>
-                          )}
-
-                          {/* EN CONSULTATION: Can view Historique + Write Ordonnance + Move Back + Terminer (auto-archives) */}
-                          {col.status === 'in_consultation' && (
-                            <>
+                            <div className="flex items-center gap-1.5">
                               {pt && (
                                 <button
                                   type="button"
-                                  id={`apt-rx-${apt.id}`}
-                                  onClick={() => onNewPrescription(pt.id)}
-                                  className="btn-secondary h-8 px-2.5 text-xs"
-                                  style={{
-                                    borderColor: 'var(--accent-border)',
-                                    color: 'var(--accent)',
-                                  }}
+                                  id={`apt-history-${apt.id}`}
+                                  onClick={() => onSelectPatient(pt)}
+                                  className="btn-secondary h-9 shrink-0 px-3 text-xs"
                                 >
-                                  <FilePlus2 className="h-3.5 w-3.5" />
-                                  <span>{ui.prescription}</span>
+                                  <History className="h-3.5 w-3.5 text-ink-muted" />
+                                  <span>{ui.history}</span>
                                 </button>
                               )}
+                              <button
+                                type="button"
+                                id={`apt-to-consult-${apt.id}`}
+                                disabled={Boolean(activeConsultationApt)}
+                                title={
+                                  activeConsultationApt
+                                    ? ui.roomBusyTip(activeConsultPatientName)
+                                    : undefined
+                                }
+                                onClick={() => onUpdateStatus(apt.id, 'in_consultation')}
+                                className="btn-primary h-9 flex-1 px-3 text-xs"
+                              >
+                                <span className="truncate">{ui.toConsult}</span>
+                                {lang === 'ar' ? (
+                                  <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+                                ) : (
+                                  <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                                )}
+                              </button>
+                            </div>
+                          )}
 
-                              <div className="ms-auto flex items-center gap-1">
+                          {/* EN CONSULTATION */}
+                          {col.status === 'in_consultation' && (
+                            <>
+                              <div className="grid grid-cols-[0.9fr_1.1fr] gap-1.5">
+                                {pt && (
+                                  <button
+                                    type="button"
+                                    id={`apt-history-${apt.id}`}
+                                    onClick={() => onSelectPatient(pt)}
+                                    className="btn-secondary h-8 gap-1 px-2 text-[11.5px]"
+                                  >
+                                    <History className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+                                    <span className="whitespace-nowrap">{ui.history}</span>
+                                  </button>
+                                )}
+                                {pt && (
+                                  <button
+                                    type="button"
+                                    id={`apt-rx-${apt.id}`}
+                                    onClick={() => onNewPrescription(pt.id)}
+                                    className="btn-secondary h-8 gap-1 px-2 text-[11.5px]"
+                                    style={{
+                                      borderColor: 'var(--accent-border)',
+                                      color: 'var(--accent)',
+                                    }}
+                                  >
+                                    <FilePlus2 className="h-3.5 w-3.5 shrink-0" />
+                                    <span className="whitespace-nowrap">{ui.prescription}</span>
+                                  </button>
+                                )}
+                              </div>
+
+                              <div className="flex items-center gap-1.5">
                                 <button
                                   type="button"
                                   onClick={() => onUpdateStatus(apt.id, 'waiting')}
-                                  className="btn-ghost h-8 px-2 text-xs"
+                                  className="btn-secondary h-9 w-9 shrink-0 px-0"
                                   title={ui.toWaiting}
+                                  aria-label={ui.toWaiting}
                                 >
                                   {lang === 'ar' ? (
                                     <ArrowRight className="h-3.5 w-3.5" />
@@ -550,39 +705,56 @@ export function WaitingRoomView({
                                   type="button"
                                   id={`apt-terminate-${apt.id}`}
                                   onClick={() => onUpdateStatus(apt.id, 'done')}
-                                  className="btn-primary h-8 px-3 text-xs"
+                                  className="btn-primary h-9 flex-1 px-3 text-xs"
                                 >
-                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                                   <span>{ui.terminate}</span>
                                 </button>
                               </div>
                             </>
                           )}
 
-                          {/* TERMINÉ: Auto-archived badge + View Archive doc + Reopen button */}
+                          {/* TERMINÉ */}
                           {col.status === 'done' && (
                             <>
-                              {apt.archivedDocumentId && (
-                                <button
-                                  type="button"
-                                  id={`apt-view-archive-${apt.id}`}
-                                  onClick={() => onOpenArchivedDoc(apt.archivedDocumentId!)}
-                                  className="btn-secondary h-8 px-2.5 text-xs"
-                                  style={{
-                                    borderColor: 'var(--accent-border)',
-                                    color: 'var(--accent)',
-                                  }}
-                                >
-                                  <Archive className="h-3.5 w-3.5" />
-                                  <span>{ui.viewArchive}</span>
-                                </button>
-                              )}
+                              <div
+                                className={`grid gap-1.5 ${
+                                  apt.archivedDocumentId ? 'grid-cols-2' : 'grid-cols-1'
+                                }`}
+                              >
+                                {pt && (
+                                  <button
+                                    type="button"
+                                    id={`apt-history-${apt.id}`}
+                                    onClick={() => onSelectPatient(pt)}
+                                    className="btn-secondary h-8 px-2 text-xs"
+                                  >
+                                    <History className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+                                    <span className="truncate">{ui.history}</span>
+                                  </button>
+                                )}
+                                {apt.archivedDocumentId && (
+                                  <button
+                                    type="button"
+                                    id={`apt-view-archive-${apt.id}`}
+                                    onClick={() => onOpenArchivedDoc(apt.archivedDocumentId!)}
+                                    className="btn-secondary h-8 px-2 text-xs"
+                                    style={{
+                                      borderColor: 'var(--accent-border)',
+                                      color: 'var(--accent)',
+                                    }}
+                                  >
+                                    <Archive className="h-3.5 w-3.5 shrink-0" />
+                                    <span className="truncate">{ui.viewArchive}</span>
+                                  </button>
+                                )}
+                              </div>
                               <button
                                 type="button"
                                 id={`apt-reopen-${apt.id}`}
                                 disabled={Boolean(activeConsultationApt)}
                                 onClick={() => onUpdateStatus(apt.id, 'in_consultation')}
-                                className="btn-ghost ms-auto h-8 px-2 text-xs disabled:cursor-not-allowed disabled:opacity-40"
+                                className="btn-ghost h-8 w-full justify-center text-xs disabled:cursor-not-allowed disabled:opacity-40"
                                 title={
                                   activeConsultationApt
                                     ? ui.roomBusyTip(activeConsultPatientName)
