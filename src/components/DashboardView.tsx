@@ -1,10 +1,7 @@
 import {
   AlertTriangle,
   ArrowUpRight,
-  Camera,
-  FilePlus2,
   MessageCircle,
-  ScanLine,
   Search,
   UserPlus,
 } from 'lucide-react';
@@ -35,9 +32,6 @@ interface DashboardViewProps {
   onOpenDoc: (doc: ClinicalDocument) => void;
   onOpenSearch: () => void;
   onNewPatient: () => void;
-  onNewPrescription: (patientId?: string) => void;
-  onOpenScan: (patientId?: string) => void;
-  onOpenCamera: (patientId?: string) => void;
   onUpdateAptStatus: (aptId: string, status: AppointmentEntry['status']) => void;
 }
 
@@ -51,9 +45,6 @@ export function DashboardView({
   onOpenDoc,
   onOpenSearch,
   onNewPatient,
-  onNewPrescription,
-  onOpenScan,
-  onOpenCamera,
   onUpdateAptStatus,
 }: DashboardViewProps) {
   const isLight = theme === 'light';
@@ -173,41 +164,15 @@ export function DashboardView({
             </div>
           </div>
 
-          {/* Row 2: Action Buttons + Global Search on ONE crisp Swiss-grid row */}
+          {/* Row 2: Add Patient + Search grouped on the left */}
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() => onNewPrescription()}
+              id="btn-hero-new-patient"
+              onClick={onNewPatient}
               className="btn-primary h-11 shrink-0 px-5"
             >
-              <FilePlus2 className="h-4 w-4" />
-              <span>{t.topbar.newPrescription.replace('+ ', '')}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onOpenScan()}
-              className="btn-secondary h-11 shrink-0 px-4 backdrop-blur-md"
-            >
-              <ScanLine className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-              <span>{t.patient.importScan}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onOpenCamera()}
-              className="btn-secondary h-11 shrink-0 px-4 backdrop-blur-md"
-            >
-              <Camera className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-              <span>{t.patient.phoneCapture}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onNewPatient}
-              className="btn-secondary h-11 shrink-0 px-4 backdrop-blur-md"
-            >
-              <UserPlus className="h-4 w-4 text-ink-secondary" />
+              <UserPlus className="h-4 w-4" />
               <span>{t.topbar.newPatient.replace('+ ', '')}</span>
             </button>
 
@@ -215,7 +180,7 @@ export function DashboardView({
               type="button"
               id="btn-hero-search"
               onClick={onOpenSearch}
-              className="btn-secondary h-11 min-w-[220px] flex-1 justify-start gap-2.5 px-4 text-ink-muted backdrop-blur-md hover:text-ink lg:ms-auto lg:max-w-[300px] lg:flex-none"
+              className="btn-secondary h-11 min-w-[240px] max-w-[320px] flex-1 justify-start gap-2.5 px-4 text-ink-muted backdrop-blur-md hover:text-ink sm:flex-none sm:w-[300px]"
             >
               <Search className="h-4 w-4 shrink-0 text-ink-subtle" />
               <span className="flex-1 truncate text-start">

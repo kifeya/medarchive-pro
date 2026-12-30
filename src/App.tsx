@@ -369,9 +369,6 @@ export function App() {
           onOpenDoc={(doc) => setViewerDoc(doc)}
           onOpenSearch={() => setSearchOpen(true)}
           onNewPatient={() => setPatientModal({ open: true, patient: null })}
-          onNewPrescription={(pid) => setRxModal({ open: true, patientId: pid })}
-          onOpenScan={(pid) => setScanModal({ open: true, mode: 'scan', patientId: pid })}
-          onOpenCamera={(pid) => setScanModal({ open: true, mode: 'qr', patientId: pid })}
           onUpdateAptStatus={handleUpdateAptStatus}
         />
       )}
