@@ -166,7 +166,7 @@ export function LayoutShell({
         className={`relative flex h-full flex-col ${
           isMobile
             ? 'bg-[var(--glass-layer-3)] backdrop-blur-2xl'
-            : 'rounded-[28px] border border-line bg-[var(--glass-layer-1)] shadow-[var(--shadow-rail)] backdrop-blur-2xl'
+            : 'rounded-s-xl border-y border-s border-e border-line bg-[var(--glass-layer-1)] backdrop-blur-2xl'
         }`}
       >
         {/* Floating circular collapse knob pinned to outer edge (desktop) */}
@@ -361,7 +361,7 @@ export function LayoutShell({
             </button>
           ) : (
             <div
-              className="rounded-[22px] p-4 shadow-sm"
+              className="rounded-[14px] p-4 shadow-sm"
               style={{
                 background:
                   theme === 'dark'
@@ -433,10 +433,10 @@ export function LayoutShell({
 
   return (
     <div className="flex min-h-screen w-full bg-canvas text-ink">
-      {/* Floating Rounded Desktop Sidebar */}
+      {/* Unified Crisp Architectural Shell — Desktop Sidebar */}
       <aside
-        className={`no-print sticky top-0 hidden h-screen shrink-0 p-3 pe-0 transition-all duration-200 lg:block ${
-          collapsed ? 'w-[88px]' : 'w-[272px]'
+        className={`no-print sticky top-0 z-30 hidden h-screen shrink-0 transition-all duration-200 lg:block lg:py-2.5 lg:ps-2.5 ${
+          collapsed ? 'w-[86px]' : 'w-[270px]'
         }`}
       >
         {sidebarContent(false)}
@@ -454,8 +454,8 @@ export function LayoutShell({
         </div>
       )}
 
-      {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col lg:ps-4">
+      {/* Main Content — Flush against the single sidebar hairline */}
+      <div className="flex min-w-0 flex-1 flex-col lg:py-2.5 lg:pe-2.5">
         {/* Minimal Mobile-Only Drawer Trigger Bar */}
         <header className="glass-topbar no-print sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line px-4 lg:hidden">
           <button
@@ -476,7 +476,7 @@ export function LayoutShell({
 
         {/* Secretary Restricted Mode Notice */}
         {currentUser.role === 'secretary' && (
-          <div className="no-print flex items-center justify-between gap-2 border-b border-line bg-surface-muted px-4 py-2 text-xs text-ink-secondary lg:px-8">
+          <div className="no-print flex items-center justify-between gap-2 border-b border-line bg-surface-muted px-4 py-2 text-xs text-ink-secondary lg:rounded-se-xl lg:border-e lg:border-t lg:px-8">
             <span>
               Mode Secrétaire active ({currentUser.name}) — gestion patients, salle d’attente, scans et facturation. Notes cliniques et signature réservées au médecin.
             </span>
@@ -493,13 +493,25 @@ export function LayoutShell({
 
         {/* Active View */}
         {isDashboard ? (
-          <main className="w-full flex-1 lg:pb-3 lg:pe-3 lg:pt-3">
-            <div className="overflow-hidden lg:rounded-[28px] lg:border lg:border-line">
-              {children}
-            </div>
+          <main
+            className={`w-full flex-1 overflow-hidden lg:border-b lg:border-e lg:border-line ${
+              currentUser.role === 'secretary'
+                ? 'lg:rounded-ee-xl'
+                : 'lg:rounded-e-xl lg:border-t'
+            }`}
+          >
+            {children}
           </main>
         ) : (
-          <main className="mx-auto w-full max-w-[1440px] flex-1 p-6 lg:p-8">{children}</main>
+          <main
+            className={`w-full flex-1 bg-canvas lg:border-b lg:border-e lg:border-line ${
+              currentUser.role === 'secretary'
+                ? 'lg:rounded-ee-xl'
+                : 'lg:rounded-e-xl lg:border-t'
+            }`}
+          >
+            <div className="mx-auto w-full max-w-[1440px] p-6 lg:p-8">{children}</div>
+          </main>
         )}
       </div>
 
