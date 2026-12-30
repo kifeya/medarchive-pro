@@ -5,6 +5,7 @@ import {
   FilePlus2,
   MessageCircle,
   ScanLine,
+  Search,
   UserPlus,
 } from 'lucide-react';
 import type {
@@ -32,6 +33,7 @@ interface DashboardViewProps {
   onNavigate: (nav: NavSection) => void;
   onSelectPatient: (patient: Patient) => void;
   onOpenDoc: (doc: ClinicalDocument) => void;
+  onOpenSearch: () => void;
   onNewPatient: () => void;
   onNewPrescription: (patientId?: string) => void;
   onOpenScan: (patientId?: string) => void;
@@ -47,6 +49,7 @@ export function DashboardView({
   onNavigate,
   onSelectPatient,
   onOpenDoc,
+  onOpenSearch,
   onNewPatient,
   onNewPrescription,
   onOpenScan,
@@ -152,55 +155,14 @@ export function DashboardView({
           style={{ background: 'var(--hero-scrim)' }}
         />
 
-        <div className="relative mx-auto flex max-w-[1440px] flex-col justify-between gap-12 px-6 pb-8 pt-12 lg:px-8 lg:pt-16">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
-            <div className="max-w-2xl space-y-6">
-              <h1 className="type-display text-ink">
-                {t.dashboard.greeting},<br />
-                <span className="text-ink-secondary">{db.clinic.doctorName}</span>
-              </h1>
+        <div className="relative mx-auto flex max-w-[1440px] flex-col justify-between gap-8 px-6 pb-8 pt-12 lg:px-8 lg:pt-14">
+          {/* Row 1: Editorial Greeting (left) + Architectural Date Plaque (right) */}
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+            <h1 className="type-display text-ink">
+              {t.dashboard.greeting},<br />
+              <span className="text-ink-secondary">{db.clinic.doctorName}</span>
+            </h1>
 
-              {/* Restrained Action Bar */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => onNewPrescription()}
-                  className="btn-primary h-11 px-5"
-                >
-                  <FilePlus2 className="h-4 w-4" />
-                  <span>{t.topbar.newPrescription.replace('+ ', '')}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onOpenScan()}
-                  className="btn-secondary h-11 px-4 backdrop-blur-md"
-                >
-                  <ScanLine className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-                  <span>{t.patient.importScan}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onOpenCamera()}
-                  className="btn-secondary h-11 px-4 backdrop-blur-md"
-                >
-                  <Camera className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-                  <span>{t.patient.phoneCapture}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onNewPatient}
-                  className="btn-secondary h-11 px-4 backdrop-blur-md"
-                >
-                  <UserPlus className="h-4 w-4 text-ink-secondary" />
-                  <span>{t.topbar.newPatient.replace('+ ', '')}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Enlarged Right-Side Architectural Metadata Plaque */}
             <div className="glass-rail shrink-0 self-start px-6 py-4 text-start lg:text-end">
               <p className="font-mono text-2xl font-semibold leading-none tracking-[-0.03em] text-ink tabular-nums sm:text-[28px]">
                 {formatDisplayDate(today, lang)}
@@ -209,6 +171,64 @@ export function DashboardView({
                 {db.clinic.city.toUpperCase()} · {db.clinic.orderNumber}
               </p>
             </div>
+          </div>
+
+          {/* Row 2: Action Buttons + Global Search on ONE crisp Swiss-grid row */}
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => onNewPrescription()}
+              className="btn-primary h-11 shrink-0 px-5"
+            >
+              <FilePlus2 className="h-4 w-4" />
+              <span>{t.topbar.newPrescription.replace('+ ', '')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenScan()}
+              className="btn-secondary h-11 shrink-0 px-4 backdrop-blur-md"
+            >
+              <ScanLine className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+              <span>{t.patient.importScan}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenCamera()}
+              className="btn-secondary h-11 shrink-0 px-4 backdrop-blur-md"
+            >
+              <Camera className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+              <span>{t.patient.phoneCapture}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onNewPatient}
+              className="btn-secondary h-11 shrink-0 px-4 backdrop-blur-md"
+            >
+              <UserPlus className="h-4 w-4 text-ink-secondary" />
+              <span>{t.topbar.newPatient.replace('+ ', '')}</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-hero-search"
+              onClick={onOpenSearch}
+              className="btn-secondary h-11 min-w-[220px] flex-1 justify-start gap-2.5 px-4 text-ink-muted backdrop-blur-md hover:text-ink lg:ms-auto lg:max-w-[300px] lg:flex-none"
+            >
+              <Search className="h-4 w-4 shrink-0 text-ink-subtle" />
+              <span className="flex-1 truncate text-start">
+                {lang === 'ar'
+                  ? 'بحث (مريض، OCR)…'
+                  : lang === 'en'
+                    ? 'Search (patient, OCR)…'
+                    : 'Rechercher (patient, OCR)…'}
+              </span>
+              <kbd className="rounded border border-line px-1.5 py-0.5 font-mono text-[10px] text-ink-subtle">
+                ⌘K
+              </kbd>
+            </button>
           </div>
 
           {/* Signature Unified Hairline-Divided Glass Metric Rail */}

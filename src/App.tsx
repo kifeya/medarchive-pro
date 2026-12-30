@@ -357,16 +357,6 @@ export function App() {
       onChangeLang={setLang}
       onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
       onSwitchUser={handleSwitchUser}
-      onOpenSearch={() => setSearchOpen(true)}
-      onNewPatient={() => setPatientModal({ open: true, patient: null })}
-      onNewPrescription={() =>
-        setRxModal({
-          open: true,
-          patientId: selectedPatient?.id,
-          renewFrom: null,
-          applyTemplate: null,
-        })
-      }
     >
       {activeNav === 'dashboard' && (
         <DashboardView
@@ -377,6 +367,7 @@ export function App() {
           onNavigate={setActiveNav}
           onSelectPatient={openPatient}
           onOpenDoc={(doc) => setViewerDoc(doc)}
+          onOpenSearch={() => setSearchOpen(true)}
           onNewPatient={() => setPatientModal({ open: true, patient: null })}
           onNewPrescription={(pid) => setRxModal({ open: true, patientId: pid })}
           onOpenScan={(pid) => setScanModal({ open: true, mode: 'scan', patientId: pid })}

@@ -10,12 +10,8 @@ import {
   Lock,
   Menu,
   Moon,
-  Plus,
   Receipt,
-  Search,
   Settings,
-  ShieldCheck,
-  Stethoscope,
   Sun,
   Users,
   X,
@@ -37,9 +33,6 @@ interface LayoutShellProps {
   onChangeLang: (lang: Language) => void;
   onToggleTheme: () => void;
   onSwitchUser: (user: UserAccount) => void;
-  onOpenSearch: () => void;
-  onNewPatient: () => void;
-  onNewPrescription: () => void;
   children: React.ReactNode;
 }
 
@@ -56,9 +49,6 @@ export function LayoutShell({
   onChangeLang,
   onToggleTheme,
   onSwitchUser,
-  onOpenSearch,
-  onNewPatient,
-  onNewPrescription,
   children,
 }: LayoutShellProps) {
   const [collapsed, setCollapsed] = useState(false);
@@ -89,6 +79,19 @@ export function LayoutShell({
     onNavigate(id);
     setMobileMenuOpen(false);
   };
+
+  const themeLabel =
+    theme === 'dark'
+      ? lang === 'ar'
+        ? 'الوضع الفاتح'
+        : lang === 'en'
+          ? 'Light mode'
+          : 'Mode clair'
+      : lang === 'ar'
+        ? 'الوضع الداكن'
+        : lang === 'en'
+          ? 'Dark mode'
+          : 'Mode sombre';
 
   const sidebarContent = (isMobile = false) => (
     <div className="glass-sidebar flex h-full flex-col">
@@ -124,7 +127,7 @@ export function LayoutShell({
 
       {/* Navigation — 8pt rhythm */}
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
-        {!collapsed && (
+        {(!collapsed || isMobile) && (
           <p className="type-eyebrow mb-2 px-3 text-ink-subtle">
             {lang === 'ar' ? 'القائمة' : lang === 'en' ? 'Workspace' : 'Cabinet'}
           </p>
@@ -187,12 +190,85 @@ export function LayoutShell({
             </button>
           );
         })}
+
+        {/* Appearance & Language Controls directly under Finances & Paramètres */}
+        <div className="my-3 border-t border-line pt-3 space-y-2">
+          <button
+            type="button"
+            id="btn-theme-toggle"
+            onClick={onToggleTheme}
+            title={themeLabel}
+            aria-label={themeLabel}
+            className={`group flex h-10 w-full items-center gap-3 rounded-lg px-3 text-[13px] font-medium text-ink-secondary transition-colors hover:bg-white/[0.04] hover:text-ink ${
+              collapsed && !isMobile ? 'justify-center px-0' : ''
+            }`}
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4 shrink-0 text-ink-subtle group-hover:text-[var(--accent)]" />
+            ) : (
+              <Moon className="h-4 w-4 shrink-0 text-ink-subtle group-hover:text-[var(--accent)]" />
+            )}
+            {(!collapsed || isMobile) && (
+              <>
+                <span className="flex-1 truncate text-start">{themeLabel}</span>
+                <span
+                  className="flex h-5 w-9 shrink-0 items-center rounded-full border border-line p-0.5 transition-colors"
+                  style={{
+                    backgroundColor: theme === 'dark' ? 'var(--accent-soft)' : 'var(--bg-sunken)',
+                  }}
+                >
+                  <span
+                    className={`h-3.5 w-3.5 rounded-full transition-transform ${
+                      theme === 'dark' ? 'translate-x-4 rtl:-translate-x-4' : 'translate-x-0'
+                    }`}
+                    style={{
+                      backgroundColor: theme === 'dark' ? 'var(--accent)' : 'var(--ink-secondary)',
+                    }}
+                  />
+                </span>
+              </>
+            )}
+          </button>
+
+          {collapsed && !isMobile ? (
+            <button
+              type="button"
+              onClick={() => onChangeLang(lang === 'fr' ? 'en' : lang === 'en' ? 'ar' : 'fr')}
+              className="flex h-9 w-full items-center justify-center rounded-lg text-[11px] font-semibold uppercase text-ink-secondary hover:bg-white/[0.04] hover:text-ink"
+              title="Langue"
+            >
+              {lang}
+            </button>
+          ) : (
+            <div className="flex h-9 items-center gap-1 rounded-lg border border-line bg-surface-muted p-0.5">
+              <Globe className="mx-1.5 h-3.5 w-3.5 shrink-0 text-ink-subtle" />
+              {(['fr', 'en', 'ar'] as Language[]).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  id={`lang-${code}`}
+                  onClick={() => onChangeLang(code)}
+                  className={`flex-1 rounded-md py-1 text-[11px] font-semibold uppercase tracking-wide transition-all ${
+                    lang === code
+                      ? theme === 'dark'
+                        ? 'bg-white/10 text-ink'
+                        : 'bg-white text-ink shadow-sm'
+                      : 'text-ink-subtle hover:text-ink'
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </nav>
 
-      {/* Profile Footer */}
+      {/* Profile Footer (Role Switcher) */}
       <div className="border-t border-line p-3">
         <button
           type="button"
+          id="btn-role-switcher"
           onClick={() => setRoleModalOpen(true)}
           className={`flex w-full items-center gap-3 rounded-xl border border-line bg-surface-muted p-2 text-start transition-colors hover:border-line-strong ${
             collapsed && !isMobile ? 'justify-center p-1.5' : ''
@@ -270,113 +346,24 @@ export function LayoutShell({
         </div>
       )}
 
-      {/* Main Content */}
+      {/* Main Content (desktop starts cleanly at top edge with zero topbar!) */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Topbar — 64px (8pt × 8) frosted glass */}
-        <header className="glass-topbar no-print sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line px-4 lg:px-6">
+        {/* Minimal Mobile-Only Drawer Trigger Bar */}
+        <header className="glass-topbar no-print sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line px-4 lg:hidden">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="rounded-lg p-2 text-ink-secondary hover:bg-white/[0.05] lg:hidden"
+            className="rounded-lg p-2 text-ink-secondary hover:bg-white/[0.05]"
             aria-label="Open menu"
           >
             <Menu className="h-5 w-5" />
           </button>
-
-          {/* Command Search Trigger */}
-          <button
-            type="button"
-            id="btn-global-search"
-            onClick={onOpenSearch}
-            className="flex h-10 min-w-[160px] max-w-sm flex-1 items-center gap-2 rounded-lg border border-line bg-surface-muted px-3 text-start text-[13px] text-ink-subtle transition-colors hover:border-line-strong hover:text-ink-secondary"
-          >
-            <Search className="h-3.5 w-3.5 shrink-0" />
-            <span className="flex-1 truncate">{t.topbar.searchPlaceholder}</span>
-            <kbd className="hidden shrink-0 rounded border border-line px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink-subtle xl:inline">
-              ⌘K
-            </kbd>
-          </button>
-
-          <div className="ms-auto flex shrink-0 items-center gap-2">
-            {/* Theme Toggle (Dark / Light) */}
-            <button
-              type="button"
-              id="btn-theme-toggle"
-              onClick={onToggleTheme}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-muted text-ink-secondary transition-colors hover:border-line-strong hover:text-ink"
-              title={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-
-            {/* Language Switcher */}
-            <div className="hidden h-9 shrink-0 items-center rounded-lg border border-line bg-surface-muted p-0.5 sm:flex">
-              <Globe className="mx-1.5 h-3.5 w-3.5 text-ink-subtle" />
-              {(['fr', 'en', 'ar'] as Language[]).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  id={`lang-${code}`}
-                  onClick={() => onChangeLang(code)}
-                  className={`rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all ${
-                    lang === code
-                      ? theme === 'dark'
-                        ? 'bg-white/10 text-ink'
-                        : 'bg-white text-ink shadow-sm'
-                      : 'text-ink-subtle hover:text-ink'
-                  }`}
-                >
-                  {code}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onChangeLang(lang === 'fr' ? 'en' : lang === 'en' ? 'ar' : 'fr')}
-              className="h-9 rounded-lg border border-line bg-surface-muted px-2.5 text-[11px] font-semibold uppercase text-ink sm:hidden"
-            >
-              {lang}
-            </button>
-
-            {/* Role Pill */}
-            <button
-              type="button"
-              id="btn-role-switcher"
-              onClick={() => setRoleModalOpen(true)}
-              className="hidden h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface-muted px-3 text-xs font-medium text-ink transition-colors hover:border-line-strong md:inline-flex"
-              title={t.topbar.switchUser}
-            >
-              {currentUser.role === 'doctor' ? (
-                <Stethoscope className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-              ) : (
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
-              )}
-              <span>
-                {currentUser.role === 'doctor' ? t.topbar.doctorRole : t.topbar.secretaryRole}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              id="btn-topbar-new-patient"
-              onClick={onNewPatient}
-              className="btn-secondary hidden h-9 shrink-0 whitespace-nowrap sm:inline-flex"
-            >
-              <span>{t.topbar.newPatient}</span>
-            </button>
-
-            <button
-              type="button"
-              id="btn-topbar-new-rx"
-              onClick={onNewPrescription}
-              className="btn-primary h-9 shrink-0 whitespace-nowrap"
-            >
-              <Plus className="h-4 w-4 sm:hidden" />
-              <span className="hidden sm:inline">{t.topbar.newPrescription}</span>
-            </button>
-          </div>
+          <img
+            src={logoSrc}
+            alt={clinic.name}
+            className="h-7 w-7 shrink-0 rounded-lg object-contain"
+          />
+          <span className="truncate text-sm font-semibold text-ink">{t.appName}</span>
         </header>
 
         {/* Secretary Restricted Mode Notice */}
@@ -397,7 +384,7 @@ export function LayoutShell({
           </div>
         )}
 
-        {/* Active View: Dashboard uses edge-to-edge full-bleed hero; subviews use 8pt 24px/32px rhythm */}
+        {/* Active View: Dashboard runs edge-to-edge full-bleed from y=0 */}
         {isDashboard ? (
           <main className="w-full flex-1">{children}</main>
         ) : (
