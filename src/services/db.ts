@@ -13,7 +13,7 @@ import type {
   WaitingStatus,
 } from '../types';
 import { buildSampleScanDataUrl } from '../utils/defaults';
-import { createId, normalizeText } from '../utils/helpers';
+import { createId, formatTime, normalizeText, todayIsoDate } from '../utils/helpers';
 
 const STORAGE_KEY = 'medarchive_pro_db_v1';
 const TRASH_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
@@ -403,19 +403,98 @@ export const dbService = {
     aptId: string,
     status: WaitingStatus,
     actor: UserAccount
-  ): MedArchiveDatabase {
+  ): { db: MedArchiveDatabase; archivedDoc?: ClinicalDocument; newlyArchived: boolean } {
     const now = new Date().toISOString();
     const target = db.appointments.find((a) => a.id === aptId);
-    const patientName = db.patients.find((p) => p.id === target?.patientId)?.fullName ?? 'Patient';
+    if (!target) return { db, newlyArchived: false };
+
+    const patient = db.patients.find((p) => p.id === target.patientId);
+    const patientName = patient?.fullName ?? 'Patient';
+    const startedAt = status === 'in_consultation' ? target.startedAt || now : target.startedAt;
+    const completedAt = status === 'done' ? now : target.completedAt;
+
+    let archivedDoc: ClinicalDocument | undefined;
+    let newlyArchived = false;
+    let documents = db.documents;
+    let archivedDocumentId = target.archivedDocumentId;
+
+    if (status === 'done') {
+      const startRef = target.startedAt || target.arrivedAt;
+      const durationMin = Math.max(
+        1,
+        Math.round((new Date(now).getTime() - new Date(startRef).getTime()) / 60000)
+      );
+      const summaryLines = [
+        `Motif : ${target.reason}`,
+        `Arrivée : ${formatTime(target.arrivedAt)}${target.startedAt ? ` · Appel : ${formatTime(target.startedAt)}` : ''} · Fin : ${formatTime(now)} (${durationMin} min)`,
+        `Priorité : ${target.priority === 'urgent' ? 'Urgent' : 'Normal'}`,
+        `Honoraires : ${target.fee.toFixed(2)} ${db.clinic.currency} (${target.paymentMethod.toUpperCase()} — ${target.paymentStatus === 'paid' ? 'Payé' : target.paymentStatus === 'cnam_pending' ? 'Tiers payant' : 'En attente'})`,
+      ];
+
+      if (!archivedDocumentId) {
+        const docId = createId('consult');
+        archivedDocumentId = docId;
+        newlyArchived = true;
+        archivedDoc = {
+          id: docId,
+          patientId: target.patientId,
+          type: 'note',
+          inputMode: 'manual',
+          title: `Consultation terminée — ${target.reason}`,
+          date: todayIsoDate(),
+          city: db.clinic.city,
+          paperSize: 'A4',
+          bodyText: summaryLines.join('\n'),
+          notes: `Visite clôturée et archivée automatiquement depuis la salle d'attente (${formatTime(now)}, ${durationMin} min).`,
+          tags: ['consultation', 'terminée', 'archive-auto'],
+          billing: {
+            amount: target.fee,
+            method: target.paymentMethod,
+            status: target.paymentStatus,
+            receiptNumber: `CONS-${aptId.slice(-4).toUpperCase()}`,
+            paidAt: target.paymentStatus === 'paid' ? now : undefined,
+          },
+          createdByUserId: actor.id,
+          createdByName: actor.name,
+          createdAt: now,
+          updatedAt: now,
+          deletedAt: null,
+        };
+        documents = [archivedDoc, ...db.documents];
+      } else {
+        // Already archived previously (e.g. reopened then finished again) — update cleanly without duplicate
+        archivedDoc = db.documents.find((d) => d.id === archivedDocumentId);
+        documents = db.documents.map((d) =>
+          d.id === archivedDocumentId
+            ? {
+                ...d,
+                bodyText: summaryLines.join('\n'),
+                deletedAt: null,
+                updatedAt: now,
+              }
+            : d
+        );
+      }
+    }
+
+    const statusLabel =
+      status === 'waiting'
+        ? 'En attente'
+        : status === 'in_consultation'
+          ? 'En consultation'
+          : 'Terminé (archivé auto)';
+
     const next: MedArchiveDatabase = {
       ...db,
+      documents,
       appointments: db.appointments.map((a) => {
         if (a.id !== aptId) return a;
         return {
           ...a,
           status,
-          startedAt: status === 'in_consultation' ? a.startedAt || now : a.startedAt,
-          completedAt: status === 'done' ? now : a.completedAt,
+          startedAt,
+          completedAt,
+          archivedDocumentId,
         };
       }),
       auditLogs: this.appendAudit(
@@ -424,11 +503,11 @@ export const dbService = {
         'update',
         'appointment',
         aptId,
-        `Statut salle d’attente → ${status} (${patientName})`
+        `Salle d’attente → ${statusLabel} (${patientName})`
       ),
     };
     this.save(next);
-    return next;
+    return { db: next, archivedDoc, newlyArchived };
   },
 
   updateAppointmentBilling(
@@ -437,8 +516,32 @@ export const dbService = {
     patch: Partial<Pick<AppointmentEntry, 'fee' | 'paymentMethod' | 'paymentStatus'>>,
     actor: UserAccount
   ): MedArchiveDatabase {
+    const target = db.appointments.find((a) => a.id === aptId);
+    const updatedFee = patch.fee ?? target?.fee ?? db.clinic.defaultFee;
+    const updatedMethod = patch.paymentMethod ?? target?.paymentMethod ?? 'cash';
+    const updatedStatus = patch.paymentStatus ?? target?.paymentStatus ?? 'pending';
+
+    const documents = target?.archivedDocumentId
+      ? db.documents.map((d) =>
+          d.id === target.archivedDocumentId && d.billing
+            ? {
+                ...d,
+                billing: {
+                  ...d.billing,
+                  amount: updatedFee,
+                  method: updatedMethod,
+                  status: updatedStatus,
+                  paidAt: updatedStatus === 'paid' ? d.billing.paidAt || new Date().toISOString() : undefined,
+                },
+                updatedAt: new Date().toISOString(),
+              }
+            : d
+        )
+      : db.documents;
+
     const next: MedArchiveDatabase = {
       ...db,
+      documents,
       appointments: db.appointments.map((a) => (a.id === aptId ? { ...a, ...patch } : a)),
       auditLogs: this.appendAudit(db, actor, 'update', 'appointment', aptId, 'Paiement mis à jour en salle d’attente'),
     };

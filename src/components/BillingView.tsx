@@ -76,7 +76,11 @@ export function BillingView({
       }));
 
     const aptRows: BillingRow[] = db.appointments
-      .filter((a) => a.paymentStatus === 'paid' || a.paymentStatus === 'cnam_pending')
+      .filter(
+        (a) =>
+          !a.archivedDocumentId &&
+          (a.paymentStatus === 'paid' || a.paymentStatus === 'cnam_pending')
+      )
       .map((a) => ({
         id: a.id,
         date: a.arrivedAt.slice(0, 10),

@@ -61,7 +61,13 @@ export function MedicalPaperSheet({
           ? pt.labRequestTitle
           : doc.type === 'recu'
             ? pt.receiptTitle
-            : pt.prescriptionTitle;
+            : doc.type === 'note'
+              ? docLang === 'ar'
+                ? 'ملخص الاستشارة الطبية'
+                : docLang === 'en'
+                  ? 'CONSULTATION SUMMARY'
+                  : 'COMPTE RENDU DE CONSULTATION'
+              : pt.prescriptionTitle;
 
   const qrPayload = JSON.stringify({
     ref: doc.id || 'PREVIEW',
@@ -276,7 +282,7 @@ export function MedicalPaperSheet({
           </div>
         )}
 
-        {(doc.type === 'certificat' || doc.type === 'orientation') && (
+        {(doc.type === 'certificat' || doc.type === 'orientation' || doc.type === 'note') && (
           <div className="space-y-4 px-1 py-2">
             {doc.type === 'orientation' && doc.referralMeta?.recipientSpecialty && (
               <div

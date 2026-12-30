@@ -247,7 +247,22 @@ export function App() {
   };
 
   const handleUpdateAptStatus = (aptId: string, status: WaitingStatus) => {
-    setDb(dbService.updateAppointmentStatus(db, aptId, status, currentUser));
+    const target = db.appointments.find((a) => a.id === aptId);
+    const patientName = db.patients.find((p) => p.id === target?.patientId)?.fullName ?? 'Patient';
+    const result = dbService.updateAppointmentStatus(db, aptId, status, currentUser);
+    setDb(result.db);
+    if (status === 'done') {
+      notify(
+        'success',
+        result.newlyArchived
+          ? `Consultation de ${patientName} terminée et archivée automatiquement.`
+          : `Consultation de ${patientName} déplacée dans Terminé (archive mise à jour).`
+      );
+    } else if (status === 'in_consultation') {
+      notify('info', `${patientName} est maintenant en consultation.`);
+    } else {
+      notify('info', `${patientName} remis en salle d’attente.`);
+    }
   };
 
   const handleUpdateAptBilling = (
@@ -345,6 +360,7 @@ export function App() {
       {activeNav === 'waiting-room' && (
         <WaitingRoomView
           db={db}
+          lang={lang}
           t={t}
           onAddAppointment={handleAddAppointment}
           onUpdateStatus={handleUpdateAptStatus}
@@ -352,6 +368,14 @@ export function App() {
           onRemoveAppointment={handleRemoveApt}
           onSelectPatient={openPatient}
           onNewPrescription={(pid) => setRxModal({ open: true, patientId: pid })}
+          onOpenArchivedDoc={(docId) => {
+            const doc = db.documents.find((d) => d.id === docId && !d.deletedAt);
+            if (doc) {
+              setViewerDoc(doc);
+            } else {
+              notify('warning', 'Document archivé introuvable ou dans la corbeille.');
+            }
+          }}
         />
       )}
 

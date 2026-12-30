@@ -191,6 +191,7 @@ export interface AppointmentEntry {
   fee: number;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
+  archivedDocumentId?: string;
   notes?: string;
 }
 

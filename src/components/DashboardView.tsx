@@ -67,6 +67,7 @@ export function DashboardView({
     db.appointments
       .filter(
         (a) =>
+          !a.archivedDocumentId &&
           (a.paymentStatus === 'paid' || a.paymentStatus === 'cnam_pending') &&
           a.arrivedAt.startsWith(today)
       )
@@ -79,6 +80,7 @@ export function DashboardView({
     db.appointments
       .filter(
         (a) =>
+          !a.archivedDocumentId &&
           (a.paymentStatus === 'paid' || a.paymentStatus === 'cnam_pending') &&
           a.arrivedAt.startsWith(currentMonth)
       )
