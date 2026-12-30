@@ -278,6 +278,20 @@ export function App() {
     const target = db.appointments.find((a) => a.id === aptId);
     const patientName = db.patients.find((p) => p.id === target?.patientId)?.fullName ?? 'Patient';
     const result = dbService.updateAppointmentStatus(db, aptId, status, currentUser);
+    if (result.blockedByAppointment) {
+      const occupantName =
+        db.patients.find((p) => p.id === result.blockedByAppointment?.patientId)?.fullName ??
+        'un autre patient';
+      notify(
+        'warning',
+        lang === 'ar'
+          ? `غير ممكن: ${occupantName} قيد الفحص حالياً. أنهِ الفحص أو أعده للانتظار أولاً.`
+          : lang === 'en'
+            ? `Cannot start: ${occupantName} is already in consultation. Complete or return them to waiting first.`
+            : `Impossible : ${occupantName} est déjà en consultation. Terminez ou remettez ce patient en attente d’abord.`
+      );
+      return;
+    }
     setDb(result.db);
     if (status === 'done') {
       notify(

@@ -403,10 +403,25 @@ export const dbService = {
     aptId: string,
     status: WaitingStatus,
     actor: UserAccount
-  ): { db: MedArchiveDatabase; archivedDoc?: ClinicalDocument; newlyArchived: boolean } {
+  ): {
+    db: MedArchiveDatabase;
+    archivedDoc?: ClinicalDocument;
+    newlyArchived: boolean;
+    blockedByAppointment?: AppointmentEntry;
+  } {
     const now = new Date().toISOString();
     const target = db.appointments.find((a) => a.id === aptId);
     if (!target) return { db, newlyArchived: false };
+
+    // Only one patient may be in consultation at any given time
+    if (status === 'in_consultation') {
+      const occupied = db.appointments.find(
+        (a) => a.id !== aptId && a.status === 'in_consultation'
+      );
+      if (occupied) {
+        return { db, newlyArchived: false, blockedByAppointment: occupied };
+      }
+    }
 
     const patient = db.patients.find((p) => p.id === target.patientId);
     const patientName = patient?.fullName ?? 'Patient';

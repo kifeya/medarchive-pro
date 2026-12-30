@@ -71,7 +71,7 @@ export function WaitingRoomView({
   const ui =
     lang === 'ar'
       ? {
-          hint: 'اسحب البطاقة وأفلتها بين الأعمدة أو استخدم الأزرار · نقل المريض إلى «تم الفحص» يؤرشف الاستشارة تلقائياً.',
+          hint: 'اسحب البطاقة وأفلتها بين الأعمدة أو استخدم الأزرار · مريض واحد فقط في الفحص · نقل المريض إلى «تم الفحص» يؤرشف الاستشارة تلقائياً.',
           history: 'السجل',
           prescription: 'وصفة طبية',
           toConsult: 'للفحص',
@@ -81,15 +81,17 @@ export function WaitingRoomView({
           archivedAuto: 'مؤرشف تلقائياً',
           viewArchive: 'عرض الأرشيف',
           dropHere: 'أفلت المريض هنا',
+          roomBusyDrop: (name: string) => `قاعة الفحص مشغولة — ${name} قيد الفحص (الحد الأقصى 1)`,
+          roomBusyTip: (name: string) => `${name} قيد الفحص حالياً. أنهِ الفحص أو أعده للانتظار أولاً.`,
           step1: '01 · انتظار',
           step2: '02 · فحص',
           step3: '03 · منتهي ومؤرشف',
           canHistory: 'عرض السجل فقط',
-          canHistoryRx: 'السجل + تحرير وصفة',
+          canHistoryRx: 'مريض واحد كحد أقصى · السجل + وصفة',
         }
       : lang === 'en'
         ? {
-            hint: 'Drag & drop a patient between columns or use the buttons · Moving to "Completed" auto-archives the visit.',
+            hint: 'Drag & drop a patient between columns or use the buttons · Max 1 patient in consultation · Moving to "Completed" auto-archives the visit.',
             history: 'History',
             prescription: 'Prescription',
             toConsult: 'Start',
@@ -99,14 +101,16 @@ export function WaitingRoomView({
             archivedAuto: 'Auto-archived',
             viewArchive: 'View archive',
             dropHere: 'Drop patient here',
+            roomBusyDrop: (name: string) => `Room occupied — ${name} is already in consultation (max 1)`,
+            roomBusyTip: (name: string) => `${name} is already in consultation. Complete or return them to waiting first.`,
             step1: '01 · WAITING',
             step2: '02 · CONSULTATION',
             step3: '03 · COMPLETED',
             canHistory: 'History access only',
-            canHistoryRx: 'History + Prescription',
+            canHistoryRx: 'Max 1 active · History + Rx',
           }
         : {
-            hint: 'Glissez-déposez un patient entre les colonnes ou utilisez les boutons · Passer en « Terminé » archive automatiquement la consultation.',
+            hint: 'Glissez-déposez un patient entre les colonnes ou utilisez les boutons · 1 patient max en consultation · « Terminé » archive automatiquement.',
             history: 'Historique',
             prescription: 'Ordonnance',
             toConsult: 'Consultation',
@@ -116,11 +120,13 @@ export function WaitingRoomView({
             archivedAuto: 'Archivé auto',
             viewArchive: 'Archive',
             dropHere: 'Déposer le patient ici',
+            roomBusyDrop: (name: string) => `Cabinet occupé — ${name} est déjà en consultation (max 1)`,
+            roomBusyTip: (name: string) => `${name} est déjà en consultation. Terminez ou remettez ce patient en attente d’abord.`,
             step1: '01 · EN ATTENTE',
             step2: '02 · CONSULTATION',
             step3: '03 · TERMINÉ & ARCHIVÉ',
             canHistory: 'Consultation de l’historique uniquement',
-            canHistoryRx: 'Historique + rédaction d’ordonnance',
+            canHistoryRx: '1 patient max · Historique + ordonnance',
           };
 
   const columns: {
@@ -152,6 +158,10 @@ export function WaitingRoomView({
   const waitingCount = db.appointments.filter((a) => a.status === 'waiting').length;
   const consultCount = db.appointments.filter((a) => a.status === 'in_consultation').length;
   const doneCount = db.appointments.filter((a) => a.status === 'done').length;
+  const activeConsultationApt = db.appointments.find((a) => a.status === 'in_consultation') || null;
+  const activeConsultPatientName = activeConsultationApt
+    ? patientMap.get(activeConsultationApt.patientId)?.fullName ?? 'Patient'
+    : '';
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -246,7 +256,10 @@ export function WaitingRoomView({
         <div className="glass-rail-cell py-4">
           <span className="type-eyebrow text-ink-muted">{ui.step2}</span>
           <p className="flex items-center gap-2 font-mono text-2xl font-semibold leading-none text-ink tabular-nums">
-            {consultCount}
+            <span>
+              {consultCount}
+              <span className="text-sm font-normal text-ink-subtle"> / 1</span>
+            </span>
             {consultCount > 0 && (
               <span
                 className="h-1.5 w-1.5 rounded-full"
@@ -273,6 +286,10 @@ export function WaitingRoomView({
               return a.arrivedAt.localeCompare(b.arrivedAt);
             });
           const isDropTarget = dragOverStatus === col.status && draggedApt?.status !== col.status;
+          const isConsultBlockedDrop =
+            isDropTarget &&
+            col.status === 'in_consultation' &&
+            Boolean(activeConsultationApt && activeConsultationApt.id !== draggedAptId);
 
           return (
             <section
@@ -284,10 +301,22 @@ export function WaitingRoomView({
               onDrop={(e) => handleDrop(e, col.status)}
               className="flex min-h-[380px] flex-col rounded-2xl border p-4 backdrop-blur-md transition-all duration-150"
               style={{
-                borderColor: isDropTarget ? 'var(--accent)' : 'var(--border-hairline)',
+                borderColor: isConsultBlockedDrop
+                  ? 'var(--alert-amber-border)'
+                  : isDropTarget
+                    ? 'var(--accent)'
+                    : 'var(--border-hairline)',
                 borderStyle: isDropTarget ? 'dashed' : 'solid',
-                backgroundColor: isDropTarget ? 'var(--accent-soft)' : 'var(--bg-sunken)',
-                boxShadow: isDropTarget ? '0 0 0 3px var(--accent-soft)' : undefined,
+                backgroundColor: isConsultBlockedDrop
+                  ? 'var(--alert-amber-bg)'
+                  : isDropTarget
+                    ? 'var(--accent-soft)'
+                    : 'var(--bg-sunken)',
+                boxShadow: isConsultBlockedDrop
+                  ? '0 0 0 3px var(--alert-amber-bg)'
+                  : isDropTarget
+                    ? '0 0 0 3px var(--accent-soft)'
+                    : undefined,
               }}
             >
               {/* Column Header */}
@@ -309,20 +338,30 @@ export function WaitingRoomView({
                   </div>
                   <p className="mt-1 text-[11px] text-ink-muted">{col.helper}</p>
                 </div>
-                <span className="badge chip-neutral font-mono tabular-nums">{items.length}</span>
+                <span
+                  className={`badge font-mono tabular-nums ${
+                    col.status === 'in_consultation' && items.length >= 1
+                      ? 'chip-accent'
+                      : 'chip-neutral'
+                  }`}
+                >
+                  {col.status === 'in_consultation' ? `${items.length} / 1` : items.length}
+                </span>
               </header>
 
               {/* Drop Target Banner */}
               {isDropTarget && (
                 <div
-                  className="mb-3 rounded-xl border border-dashed py-2.5 text-center text-xs font-semibold"
+                  className="mb-3 rounded-xl border border-dashed px-3 py-2.5 text-center text-xs font-semibold"
                   style={{
-                    borderColor: 'var(--accent)',
-                    color: 'var(--accent)',
+                    borderColor: isConsultBlockedDrop ? 'var(--alert-amber-border)' : 'var(--accent)',
+                    color: isConsultBlockedDrop ? 'var(--alert-amber-ink)' : 'var(--accent)',
                     backgroundColor: 'var(--glass-layer-2)',
                   }}
                 >
-                  {ui.dropHere}
+                  {isConsultBlockedDrop
+                    ? ui.roomBusyDrop(activeConsultPatientName)
+                    : ui.dropHere}
                 </div>
               )}
 
@@ -470,6 +509,12 @@ export function WaitingRoomView({
                             <button
                               type="button"
                               id={`apt-to-consult-${apt.id}`}
+                              disabled={Boolean(activeConsultationApt)}
+                              title={
+                                activeConsultationApt
+                                  ? ui.roomBusyTip(activeConsultPatientName)
+                                  : undefined
+                              }
                               onClick={() => onUpdateStatus(apt.id, 'in_consultation')}
                               className="btn-primary ms-auto h-8 px-3 text-xs"
                             >
@@ -547,9 +592,15 @@ export function WaitingRoomView({
                               )}
                               <button
                                 type="button"
+                                id={`apt-reopen-${apt.id}`}
+                                disabled={Boolean(activeConsultationApt)}
                                 onClick={() => onUpdateStatus(apt.id, 'in_consultation')}
-                                className="btn-ghost ms-auto h-8 px-2 text-xs"
-                                title={ui.reopen}
+                                className="btn-ghost ms-auto h-8 px-2 text-xs disabled:cursor-not-allowed disabled:opacity-40"
+                                title={
+                                  activeConsultationApt
+                                    ? ui.roomBusyTip(activeConsultPatientName)
+                                    : ui.reopen
+                                }
                               >
                                 {lang === 'ar' ? (
                                   <ArrowRight className="h-3.5 w-3.5" />

@@ -52,6 +52,7 @@ export function DashboardView({
   const activePatients = db.patients.filter((p) => !p.deletedAt);
   const activeDocs = db.documents.filter((d) => !d.deletedAt);
   const waitingList = db.appointments.filter((a) => a.status !== 'done');
+  const activeConsultationApt = waitingList.find((a) => a.status === 'in_consultation') || null;
   const today = todayIsoDate();
   const currentMonth = today.slice(0, 7);
 
@@ -308,6 +309,18 @@ export function DashboardView({
                         {apt.status === 'waiting' ? (
                           <button
                             type="button"
+                            disabled={Boolean(activeConsultationApt)}
+                            title={
+                              activeConsultationApt
+                                ? `${patientMap.get(activeConsultationApt.patientId)?.fullName ?? 'Un patient'} ${
+                                    lang === 'ar'
+                                      ? 'قيد الفحص حالياً'
+                                      : lang === 'en'
+                                        ? 'is already in consultation'
+                                        : 'est déjà en consultation'
+                                  }`
+                                : undefined
+                            }
                             onClick={() => onUpdateAptStatus(apt.id, 'in_consultation')}
                             className="btn-primary h-8 px-3 text-xs"
                           >
