@@ -153,53 +153,61 @@ export function DashboardView({
         />
 
         <div className="relative mx-auto flex max-w-[1440px] flex-col justify-between gap-12 px-6 pb-8 pt-12 lg:px-8 lg:pt-16">
-          <div className="max-w-2xl space-y-6">
-            <p className="type-eyebrow font-mono text-ink-muted">
-              {db.clinic.city.toUpperCase()} · {formatDisplayDate(today, lang)} · {db.clinic.orderNumber}
-            </p>
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+            <div className="max-w-2xl space-y-6">
+              <h1 className="type-display text-ink">
+                {t.dashboard.greeting},<br />
+                <span className="text-ink-secondary">{db.clinic.doctorName}</span>
+              </h1>
 
-            <h1 className="type-display text-ink">
-              {t.dashboard.greeting},<br />
-              <span className="text-ink-secondary">{db.clinic.doctorName}</span>
-            </h1>
+              {/* Restrained Action Bar */}
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => onNewPrescription()}
+                  className="btn-primary h-11 px-5"
+                >
+                  <FilePlus2 className="h-4 w-4" />
+                  <span>{t.topbar.newPrescription.replace('+ ', '')}</span>
+                </button>
 
-            {/* Restrained Action Bar */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => onNewPrescription()}
-                className="btn-primary h-11 px-5"
-              >
-                <FilePlus2 className="h-4 w-4" />
-                <span>{t.topbar.newPrescription.replace('+ ', '')}</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenScan()}
+                  className="btn-secondary h-11 px-4 backdrop-blur-md"
+                >
+                  <ScanLine className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                  <span>{t.patient.importScan}</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => onOpenScan()}
-                className="btn-secondary h-11 px-4 backdrop-blur-md"
-              >
-                <ScanLine className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-                <span>{t.patient.importScan}</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenCamera()}
+                  className="btn-secondary h-11 px-4 backdrop-blur-md"
+                >
+                  <Camera className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                  <span>{t.patient.phoneCapture}</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => onOpenCamera()}
-                className="btn-secondary h-11 px-4 backdrop-blur-md"
-              >
-                <Camera className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-                <span>{t.patient.phoneCapture}</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={onNewPatient}
+                  className="btn-secondary h-11 px-4 backdrop-blur-md"
+                >
+                  <UserPlus className="h-4 w-4 text-ink-secondary" />
+                  <span>{t.topbar.newPatient.replace('+ ', '')}</span>
+                </button>
+              </div>
+            </div>
 
-              <button
-                type="button"
-                onClick={onNewPatient}
-                className="btn-secondary h-11 px-4 backdrop-blur-md"
-              >
-                <UserPlus className="h-4 w-4 text-ink-secondary" />
-                <span>{t.topbar.newPatient.replace('+ ', '')}</span>
-              </button>
+            {/* Enlarged Right-Side Architectural Metadata Plaque */}
+            <div className="glass-rail shrink-0 self-start px-6 py-4 text-start lg:text-end">
+              <p className="font-mono text-2xl font-semibold leading-none tracking-[-0.03em] text-ink tabular-nums sm:text-[28px]">
+                {formatDisplayDate(today, lang)}
+              </p>
+              <p className="mt-2 font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-secondary sm:text-[13px]">
+                {db.clinic.city.toUpperCase()} · {db.clinic.orderNumber}
+              </p>
             </div>
           </div>
 
