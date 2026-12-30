@@ -3,6 +3,7 @@ import {
   Activity,
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Camera,
   Edit3,
@@ -47,6 +48,7 @@ interface PatientDetailViewProps {
   role: UserRole;
   lang: Language;
   t: TranslationStrings;
+  backLabel?: string;
   onBack: () => void;
   onEditPatient: (patient: Patient) => void;
   onDeletePatient: (patientId: string) => void;
@@ -66,6 +68,7 @@ export function PatientDetailView({
   role,
   lang,
   t,
+  backLabel,
   onBack,
   onEditPatient,
   onDeletePatient,
@@ -128,14 +131,19 @@ export function PatientDetailView({
 
   return (
     <div className="space-y-5">
-      {/* Breadcrumb Back */}
+      {/* Contextual Return Button */}
       <button
         type="button"
+        id="btn-patient-back"
         onClick={onBack}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors hover:text-clinical-700"
+        className="btn-secondary h-9 px-3.5 text-xs"
       >
-        <ArrowLeft className="h-4 w-4" />
-        <span>{t.common.backToPatients}</span>
+        {lang === 'ar' ? (
+          <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+        ) : (
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+        )}
+        <span>{backLabel || t.common.backToPatients}</span>
       </button>
 
       {/* Patient Identity Card + Zero-Friction Actions */}

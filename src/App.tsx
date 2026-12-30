@@ -47,6 +47,7 @@ export function App() {
   );
   const [activeNav, setActiveNav] = useState<NavSection>('dashboard');
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
+  const [patientReturnNav, setPatientReturnNav] = useState<NavSection>('patients');
 
   // Modals state
   const [searchOpen, setSearchOpen] = useState(false);
@@ -118,10 +119,33 @@ export function App() {
     : null;
 
   // Navigation helpers
-  const openPatient = (patient: Patient) => {
+  const openPatient = (patient: Patient, fromNav?: NavSection) => {
+    const source = fromNav ?? (activeNav !== 'patient-detail' ? activeNav : patientReturnNav);
+    setPatientReturnNav(source);
     setSelectedPatientId(patient.id);
     setActiveNav('patient-detail');
   };
+
+  const patientBackLabel =
+    patientReturnNav === 'waiting-room'
+      ? lang === 'ar'
+        ? 'العودة إلى قاعة الانتظار والاستشارات'
+        : lang === 'en'
+          ? 'Back to Waiting Room & Consultations'
+          : "Retour à la salle d'attente & consultations"
+      : patientReturnNav === 'dashboard'
+        ? lang === 'ar'
+          ? 'العودة إلى لوحة القيادة'
+          : lang === 'en'
+            ? 'Back to Dashboard'
+            : 'Retour au tableau de bord'
+        : patientReturnNav === 'archive'
+          ? lang === 'ar'
+            ? 'العودة إلى الأرشيف الشامل'
+            : lang === 'en'
+              ? 'Back to Global Archive'
+              : "Retour à l'archive globale"
+          : t.common.backToPatients;
 
   // State mutation handlers routed cleanly through dbService
   const handleSwitchUser = (user: UserAccount) => {
@@ -147,6 +171,7 @@ export function App() {
     setDb(next);
     notify('success', isNew ? `Patient « ${patient.fullName} » créé.` : 'Fiche patient mise à jour.');
     if (isNew) {
+      if (activeNav !== 'patient-detail') setPatientReturnNav(activeNav);
       setSelectedPatientId(patient.id);
       setActiveNav('patient-detail');
     }
@@ -172,6 +197,7 @@ export function App() {
       'success',
       signNow ? 'Ordonnance signée et archivée au dossier.' : 'Brouillon enregistré (signature médecin requise).'
     );
+    if (activeNav !== 'patient-detail') setPatientReturnNav(activeNav);
     setSelectedPatientId(doc.patientId);
     setActiveNav('patient-detail');
   };
@@ -183,6 +209,7 @@ export function App() {
     if (openOcrAfter) {
       setOcrModalDoc(doc);
     } else {
+      if (activeNav !== 'patient-detail') setPatientReturnNav(activeNav);
       setSelectedPatientId(doc.patientId);
       setActiveNav('patient-detail');
     }
@@ -231,6 +258,7 @@ export function App() {
     const next = dbService.upsertDocument(db, doc, currentUser, true);
     setDb(next);
     notify('success', `Document « ${doc.title} » enregistré.`);
+    if (activeNav !== 'patient-detail') setPatientReturnNav(activeNav);
     setSelectedPatientId(doc.patientId);
     setActiveNav('patient-detail');
   };
@@ -397,7 +425,8 @@ export function App() {
           role={currentUser.role}
           lang={lang}
           t={t}
-          onBack={() => setActiveNav('patients')}
+          backLabel={patientBackLabel}
+          onBack={() => setActiveNav(patientReturnNav)}
           onEditPatient={(pt) => setPatientModal({ open: true, patient: pt })}
           onDeletePatient={handleDeletePatient}
           onWritePrescription={(pid) => setRxModal({ open: true, patientId: pid })}
