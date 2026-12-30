@@ -63,7 +63,7 @@ function ToastItem({ toast, onDismiss }: { toast: ToastMessage; onDismiss: (id: 
 export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
   if (!toasts.length) return null;
   return (
-    <div className="no-print fixed bottom-5 end-5 z-[120] flex flex-col gap-2">
+    <div className="no-print fixed bottom-5 start-5 z-[120] flex flex-col gap-2">
       {toasts.map((t) => (
         <ToastItem key={t.id} toast={t} onDismiss={onDismiss} />
       ))}

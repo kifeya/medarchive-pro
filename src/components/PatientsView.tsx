@@ -62,12 +62,13 @@ export function PatientsView({
   }, [activePatients, query, filterMode]);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t.nav.patients}</h1>
-          <p className="mt-0.5 text-sm text-slate-500">
-            {activePatients.length} {t.dashboard.totalPatients.toLowerCase()}
+          <h1 className="type-h1 text-ink">{t.nav.patients}</h1>
+          <p className="mt-1 text-sm text-ink-muted">
+            <span className="font-mono tabular-nums">{activePatients.length}</span>{' '}
+            {t.dashboard.totalPatients.toLowerCase()}
           </p>
         </div>
         <button type="button" onClick={onNewPatient} className="btn-primary">
@@ -77,9 +78,9 @@ export function PatientsView({
       </div>
 
       {/* Filters */}
-      <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-md">
-          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
           <input
             type="text"
             value={query}
@@ -99,10 +100,10 @@ export function PatientsView({
               key={tab.id}
               type="button"
               onClick={() => setFilterMode(tab.id as typeof filterMode)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
                 filterMode === tab.id
-                  ? 'bg-clinical-700 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)]'
+                  : 'border border-line bg-surface-muted text-ink-secondary hover:text-ink'
               }`}
             >
               {tab.label}

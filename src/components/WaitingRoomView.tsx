@@ -83,11 +83,11 @@ export function WaitingRoomView({
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t.waiting.title}</h1>
-          <p className="mt-0.5 text-sm text-slate-500">{t.waiting.subtitle}</p>
+          <h1 className="type-h1 text-ink">{t.waiting.title}</h1>
+          <p className="mt-1 text-sm text-ink-muted">{t.waiting.subtitle}</p>
         </div>
         <button
           type="button"
@@ -105,7 +105,7 @@ export function WaitingRoomView({
       </div>
 
       {/* Live 3-Column Consultation Queue Board */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {columns.map((col) => {
           const items = db.appointments
             .filter((a) => a.status === col.status)
@@ -117,14 +117,24 @@ export function WaitingRoomView({
           return (
             <section
               key={col.status}
-              className="flex flex-col rounded-2xl border border-slate-200 bg-slate-100/70 p-3"
+              className="flex flex-col rounded-2xl border border-line bg-surface-muted p-4 backdrop-blur-md"
             >
-              <header className="mb-3 flex items-center justify-between px-1.5">
+              <header className="mb-4 flex items-center justify-between px-1">
                 <div className="flex items-center gap-2">
-                  <span className={`h-2.5 w-2.5 rounded-full ${col.accent}`} />
-                  <h2 className="text-sm font-bold text-slate-800">{col.title}</h2>
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{
+                      backgroundColor:
+                        col.status === 'in_consultation'
+                          ? 'var(--accent)'
+                          : col.status === 'waiting'
+                            ? 'var(--ink-secondary)'
+                            : 'var(--ink-subtle)',
+                    }}
+                  />
+                  <h2 className="text-[13px] font-semibold text-ink">{col.title}</h2>
                 </div>
-                <span className="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-white px-2 text-xs font-bold text-slate-700 shadow-sm">
+                <span className="badge chip-neutral font-mono tabular-nums">
                   {items.length}
                 </span>
               </header>

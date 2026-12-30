@@ -129,16 +129,16 @@ export function SettingsView({
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t.settings.title}</h1>
-        <p className="mt-0.5 text-sm text-slate-500">
+        <h1 className="type-h1 text-ink">{t.settings.title}</h1>
+        <p className="mt-1 text-sm text-ink-muted">
           Personnalisation officielle des ordonnances, sauvegardes hors-ligne, audit et corbeille.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 shadow-card">
+      <div className="card inline-flex flex-wrap gap-1 p-1.5">
         {[
           { id: 'branding', label: t.settings.tabBranding, icon: Building2 },
           { id: 'backup', label: t.settings.tabBackup, icon: Database },
@@ -156,13 +156,13 @@ export function SettingsView({
               type="button"
               id={`settings-tab-${item.id}`}
               onClick={() => setTab(item.id as SettingsTab)}
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all ${
+              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition-all ${
                 tab === item.id
-                  ? 'bg-clinical-700 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-100'
+                  ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)]'
+                  : 'text-ink-secondary hover:bg-white/[0.04] hover:text-ink'
               }`}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-3.5 w-3.5" />
               <span>{item.label}</span>
             </button>
           );
@@ -335,15 +335,16 @@ export function SettingsView({
                 }}
               />
 
-              <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="flex items-center gap-4 rounded-xl border border-line bg-surface-muted p-3">
                 <img
                   src={effectiveLogo}
                   alt="Logo"
-                  className="h-14 w-14 rounded-xl bg-white object-contain p-1 shadow-sm"
+                  className="h-14 w-14 rounded-xl object-contain p-1 shadow-sm"
+                  style={{ backgroundColor: '#FFFFFF' }}
                 />
                 <div className="flex-1">
-                  <p className="text-xs font-bold text-slate-900">Logo du cabinet</p>
-                  <p className="text-[11px] text-slate-500">Enregistré en Base64 hors-ligne</p>
+                  <p className="text-xs font-bold text-ink">Logo du cabinet</p>
+                  <p className="text-[11px] text-ink-muted">Enregistré en Base64 hors-ligne</p>
                   {perms.canEditClinicBranding && (
                     <div className="mt-1.5 flex gap-2">
                       <button
@@ -357,7 +358,7 @@ export function SettingsView({
                         <button
                           type="button"
                           onClick={() => setForm({ ...form, logoUrl: '' })}
-                          className="text-xs text-slate-500 hover:underline"
+                          className="text-xs text-ink-muted hover:underline"
                         >
                           Défaut
                         </button>
@@ -367,11 +368,12 @@ export function SettingsView({
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="flex items-center gap-4 rounded-xl border border-line bg-surface-muted p-3">
                 <img
                   src={effectiveStamp}
                   alt="Stamp"
-                  className="h-16 w-32 rounded-lg bg-white object-contain p-1 shadow-sm"
+                  className="h-16 w-32 rounded-lg object-contain p-1 shadow-sm"
+                  style={{ backgroundColor: '#FFFFFF' }}
                 />
                 <div className="flex-1">
                   <p className="text-xs font-bold text-slate-900">Cachet &amp; Signature</p>
@@ -405,20 +407,31 @@ export function SettingsView({
               <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Aperçu en-tête officiel
               </p>
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-slate-200 bg-white p-3.5 shadow-sm" style={{ borderTop: '3px solid #0F766E' }}>
+              <div
+                className="flex items-start justify-between gap-3 rounded-lg border border-[#CBD5E1] p-3.5 shadow-paper"
+                style={{ backgroundColor: '#FFFFFF', color: '#0F172A', borderTop: '3px solid #0F766E' }}
+              >
                 <div className="flex items-center gap-2.5">
                   <img src={effectiveLogo} alt="" className="h-10 w-10 rounded object-contain" />
                   <div>
-                    <p className="font-serif text-xs font-bold text-slate-900">{form.doctorName}</p>
-                    <p className="text-[10px] font-semibold uppercase text-clinical-700">
+                    <p className="font-serif text-xs font-bold" style={{ color: '#0F172A' }}>
+                      {form.doctorName}
+                    </p>
+                    <p className="text-[10px] font-semibold uppercase" style={{ color: '#0F766E' }}>
                       {form.specialty}
                     </p>
-                    <p className="text-[9.5px] text-slate-500">{form.orderNumber}</p>
+                    <p className="text-[9.5px]" style={{ color: '#64748B' }}>
+                      {form.orderNumber}
+                    </p>
                   </div>
                 </div>
-                <div className="text-end text-[9.5px] text-slate-500">
-                  <p className="font-medium text-slate-800">{form.city}</p>
-                  <p>{form.phone}</p>
+                <div className="text-end text-[9.5px]" style={{ color: '#64748B' }}>
+                  <p className="font-medium" style={{ color: '#0F172A' }}>
+                    {form.city}
+                  </p>
+                  <p dir="ltr" className="inline-block tabular-nums">
+                    {form.phone}
+                  </p>
                 </div>
               </div>
             </div>

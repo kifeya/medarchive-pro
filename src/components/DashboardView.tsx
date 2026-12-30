@@ -1,16 +1,11 @@
 import {
   AlertTriangle,
-  ArrowRight,
-  CalendarClock,
+  ArrowUpRight,
   Camera,
-  Clock,
   FilePlus2,
-  FileText,
   MessageCircle,
   ScanLine,
-  TrendingUp,
   UserPlus,
-  Users,
 } from 'lucide-react';
 import type {
   AppointmentEntry,
@@ -89,310 +84,361 @@ export function DashboardView({
 
   const patientMap = new Map(activePatients.map((p) => [p.id, p]));
 
-  const kpis = [
+  const heroMetrics = [
     {
       label: t.dashboard.totalPatients,
       value: String(activePatients.length),
-      icon: Users,
-      tint: 'bg-clinical-50 text-clinical-700',
+      meta: lang === 'ar' ? 'ملفات نشطة' : lang === 'en' ? 'Active records' : 'Dossiers actifs',
       action: () => onNavigate('patients'),
     },
     {
       label: t.dashboard.waitingNow,
       value: String(waitingList.length),
-      icon: Clock,
-      tint: 'bg-slate-100 text-slate-700',
+      meta: lang === 'ar' ? 'قيد المتابعة' : lang === 'en' ? 'Live queue' : 'File en cours',
+      accent: waitingList.length > 0,
       action: () => onNavigate('waiting-room'),
     },
     {
       label: t.dashboard.docsThisMonth,
       value: String(activeDocs.length),
-      icon: FileText,
-      tint: 'bg-clinical-50 text-clinical-700',
+      meta: lang === 'ar' ? 'مؤرشف ومفهرس' : lang === 'en' ? 'Indexed archive' : 'Archive indexée',
       action: () => onNavigate('archive'),
     },
     {
       label: t.dashboard.todayRevenue,
       value: `${todayRevenue} ${db.clinic.currency}`,
-      sub: `${t.dashboard.monthlyRevenue} : ${monthlyRevenue} ${db.clinic.currency}`,
-      icon: TrendingUp,
-      tint: 'bg-slate-100 text-slate-700',
+      meta: `${t.dashboard.monthlyRevenue} : ${monthlyRevenue} ${db.clinic.currency}`,
       action: () => onNavigate('billing'),
     },
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            {t.dashboard.greeting}, {db.clinic.doctorName}
-          </h1>
-          <p className="mt-0.5 text-sm text-slate-500">
-            {t.dashboard.subtitle} — {db.clinic.city}, {formatDisplayDate(today, lang)}
-          </p>
-        </div>
+    <div className="flex flex-col">
+      {/* =================================================================
+       * FULL-BLEED ARCHITECTURAL HERO (edge-to-edge, 8pt vertical rhythm)
+       * ================================================================= */}
+      <section className="relative w-full overflow-hidden border-b border-line bg-[#090c10]">
+        {/* Architectural frosted-glass background photography */}
+        <img
+          src="/hero-clinical.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-85"
+        />
+        {/* Directional scrim guaranteeing WCAG AA/AAA text legibility */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{ background: 'var(--hero-scrim)' }}
+        />
 
-        {/* Fast Action Strip */}
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={onNewPatient} className="btn-secondary">
-            <UserPlus className="h-4 w-4 text-slate-500" />
-            <span>{t.patient.addPatientTitle.split(' ')[0]}</span>
-          </button>
-          <button type="button" onClick={() => onOpenScan()} className="btn-secondary">
-            <ScanLine className="h-4 w-4 text-clinical-700" />
-            <span>{t.patient.importScan}</span>
-          </button>
-          <button type="button" onClick={() => onOpenCamera()} className="btn-secondary">
-            <Camera className="h-4 w-4 text-clinical-700" />
-            <span>{t.patient.phoneCapture}</span>
-          </button>
-          <button type="button" onClick={() => onNewPrescription()} className="btn-primary">
-            <FilePlus2 className="h-4 w-4" />
-            <span>{t.topbar.newPrescription.replace('+ ', '')}</span>
-          </button>
-        </div>
-      </div>
+        {/* Hero inner content — 8pt rhythm (32px / 48px / 64px) */}
+        <div className="relative mx-auto flex max-w-[1440px] flex-col justify-between gap-12 px-6 pb-8 pt-12 lg:px-8 lg:pt-16">
+          <div className="max-w-2xl space-y-6">
+            {/* Editorial metadata line — zero pulsing biscuit pills */}
+            <p className="type-eyebrow font-mono text-[#a4b0be]">
+              {db.clinic.city.toUpperCase()} · {formatDisplayDate(today, lang)} · {db.clinic.orderNumber}
+            </p>
 
-      {/* KPI Row */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {kpis.map((kpi) => {
-          const Icon = kpi.icon;
-          return (
-            <button
-              key={kpi.label}
-              type="button"
-              onClick={kpi.action}
-              className="card group flex items-start justify-between gap-3 p-5 text-start transition-all duration-150 hover:border-clinical-300 hover:shadow-elevated"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-semibold uppercase leading-snug tracking-wide text-slate-500">
-                  {kpi.label}
-                </p>
-                <p className="mt-2 whitespace-nowrap text-2xl font-bold tracking-tight text-slate-900">{kpi.value}</p>
-                {kpi.sub && <p className="mt-1 text-xs text-slate-500">{kpi.sub}</p>}
-              </div>
-              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${kpi.tint}`}>
-                <Icon className="h-5 w-5" />
-              </div>
-            </button>
-          );
-        })}
-      </div>
+            {/* Harmonic display headline */}
+            <h1 className="type-display text-[#f2f4f7]">
+              {t.dashboard.greeting},<br />
+              <span className="text-[#c8d0da]">{db.clinic.doctorName}</span>
+            </h1>
 
-      {/* Main Two-Column Grid */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Live Waiting Queue */}
-        <section className="card flex flex-col lg:col-span-7">
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-            <div className="flex items-center gap-2.5">
-              <Clock className="h-4 w-4 text-clinical-700" />
-              <h2 className="text-sm font-bold text-slate-900">{t.dashboard.activeQueue}</h2>
-              <span className="badge bg-clinical-50 text-clinical-800">{waitingList.length}</span>
+            <p className="max-w-lg text-[15px] leading-[1.6] text-[#9aa4b2]">
+              {lang === 'ar'
+                ? 'مساحة عمل سريرية هادئة لإدارة ملفات المرضى، الوصفات الرسمية A4/A5، المسح الضوئي OCR وقاعة الانتظار.'
+                : lang === 'en'
+                  ? 'A quiet clinical workspace for patient records, print-ready A4/A5 prescriptions, OCR archives, and live queue flow.'
+                  : 'Votre poste clinique hors-ligne : dossiers structurés, ordonnances officielles A4/A5, numérisation OCR et suivi de salle d’attente.'}
+            </p>
+
+            {/* Action Hierarchy: 1 solid porcelain primary + 3 subtle glass secondary */}
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => onNewPrescription()}
+                className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-[#f2f4f7] px-5 text-[13px] font-semibold text-[#090c10] transition-all hover:bg-white active:scale-[0.98]"
+              >
+                <FilePlus2 className="h-4 w-4" />
+                <span>{t.topbar.newPrescription.replace('+ ', '')}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenScan()}
+                className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-white/15 bg-white/[0.06] px-4 text-[13px] font-medium text-[#f2f4f7] backdrop-blur-md transition-all hover:border-white/25 hover:bg-white/[0.1]"
+              >
+                <ScanLine className="h-4 w-4 text-[#5eead4]" />
+                <span>{t.patient.importScan}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenCamera()}
+                className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-white/15 bg-white/[0.06] px-4 text-[13px] font-medium text-[#f2f4f7] backdrop-blur-md transition-all hover:border-white/25 hover:bg-white/[0.1]"
+              >
+                <Camera className="h-4 w-4 text-[#5eead4]" />
+                <span>{t.patient.phoneCapture}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onNewPatient}
+                className="inline-flex h-11 items-center gap-2 rounded-[10px] px-4 text-[13px] font-medium text-[#cbd5e1] transition-colors hover:bg-white/[0.06] hover:text-white"
+              >
+                <UserPlus className="h-4 w-4" />
+                <span>{t.topbar.newPatient.replace('+ ', '')}</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('waiting-room')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-clinical-700 hover:text-clinical-800"
-            >
-              {t.nav.waitingRoom}
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
           </div>
 
-          <div className="divide-y divide-slate-100">
-            {waitingList.length === 0 ? (
-              <p className="px-5 py-10 text-center text-sm text-slate-400">{t.waiting.emptyCol}</p>
-            ) : (
-              waitingList.map((apt) => {
-                const pt = patientMap.get(apt.patientId);
-                return (
-                  <div
-                    key={apt.id}
-                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-slate-50/70"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => pt && onSelectPatient(pt)}
-                          className="truncate text-sm font-bold text-slate-900 hover:text-clinical-700"
-                        >
-                          {pt?.fullName ?? 'Patient'}
-                        </button>
-                        {apt.priority === 'urgent' && (
-                          <span className="badge bg-red-50 text-red-700">
-                            <AlertTriangle className="h-3 w-3" />
-                            {t.common.urgent}
-                          </span>
-                        )}
-                        <span
-                          className={`badge ${
-                            apt.status === 'in_consultation'
-                              ? 'bg-clinical-100 text-clinical-900'
-                              : 'bg-slate-100 text-slate-600'
-                          }`}
-                        >
-                          {apt.status === 'in_consultation'
-                            ? t.waiting.colConsultation
-                            : t.waiting.colWaiting}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {apt.reason} • {formatTime(apt.arrivedAt)} ({minutesSince(apt.arrivedAt)} min)
-                      </p>
-                    </div>
+          {/* Floating Layered Glass Metrics Rail (8pt grid, hairline vertical dividers) */}
+          <div className="grid grid-cols-2 divide-y divide-white/[0.08] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0f141a]/65 backdrop-blur-2xl sm:grid-cols-4 sm:divide-x sm:divide-y-0 rtl:sm:divide-x-reverse shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_48px_-20px_rgba(0,0,0,0.7)]">
+            {heroMetrics.map((m) => (
+              <button
+                key={m.label}
+                type="button"
+                onClick={m.action}
+                className="group flex flex-col justify-between gap-3 p-6 text-start transition-colors hover:bg-white/[0.04]"
+              >
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="type-eyebrow text-[#8b96a5]">{m.label}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#5b6573] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#5eead4]" />
+                </div>
+                <div>
+                  <p className="font-mono text-[28px] font-semibold leading-none tracking-[-0.03em] text-[#f2f4f7] tabular-nums">
+                    {m.value}
+                  </p>
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-[#7b8794]">
+                    {m.accent && (
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#2dd4bf]" />
+                    )}
+                    <span className="truncate">{m.meta}</span>
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
 
-                    <div className="flex items-center gap-2">
-                      {pt && (
+      {/* =================================================================
+       * LOWER OPERATIONAL WORKSPACE (8pt rhythm: 24px/32px padding & gaps)
+       * ================================================================= */}
+      <div className="mx-auto w-full max-w-[1440px] space-y-6 p-6 lg:p-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Active Waiting Queue — 7 columns */}
+          <section className="card flex flex-col overflow-hidden lg:col-span-7">
+            <header className="flex h-14 items-center justify-between border-b border-line px-6">
+              <div className="flex items-center gap-3">
+                <h2 className="type-h2 text-ink">{t.dashboard.activeQueue}</h2>
+                <span className="badge chip-accent font-mono tabular-nums">{waitingList.length}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('waiting-room')}
+                className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted transition-colors hover:text-ink"
+              >
+                {t.nav.waitingRoom}
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            </header>
+
+            <div className="divide-y divide-line">
+              {waitingList.length === 0 ? (
+                <p className="px-6 py-12 text-center text-sm text-ink-subtle">{t.waiting.emptyCol}</p>
+              ) : (
+                waitingList.map((apt) => {
+                  const pt = patientMap.get(apt.patientId);
+                  return (
+                    <div
+                      key={apt.id}
+                      className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 transition-colors hover:bg-white/[0.025]"
+                    >
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => pt && onSelectPatient(pt)}
+                            className="text-[14px] font-semibold text-ink hover:underline"
+                          >
+                            {pt?.fullName ?? 'Patient'}
+                          </button>
+                          {apt.priority === 'urgent' && (
+                            <span className="badge chip-allergy">
+                              <AlertTriangle className="h-3 w-3" />
+                              {t.common.urgent}
+                            </span>
+                          )}
+                          <span
+                            className={`badge ${
+                              apt.status === 'in_consultation' ? 'chip-accent' : 'chip-neutral'
+                            }`}
+                          >
+                            {apt.status === 'in_consultation'
+                              ? t.waiting.colConsultation
+                              : t.waiting.colWaiting}
+                          </span>
+                        </div>
+                        <p className="text-xs leading-relaxed text-ink-muted">
+                          {apt.reason}{' '}
+                          <span className="mx-1.5 text-ink-subtle">·</span>
+                          <span className="font-mono tabular-nums text-ink-secondary">
+                            {formatTime(apt.arrivedAt)} ({minutesSince(apt.arrivedAt)} min)
+                          </span>
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {pt && (
+                          <button
+                            type="button"
+                            onClick={() => onSelectPatient(pt)}
+                            className="btn-ghost text-xs"
+                          >
+                            {t.waiting.openFile}
+                          </button>
+                        )}
+                        {apt.status === 'waiting' ? (
+                          <button
+                            type="button"
+                            onClick={() => onUpdateAptStatus(apt.id, 'in_consultation')}
+                            className="btn-primary h-8 px-3 text-xs"
+                          >
+                            {t.waiting.startConsult}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => onUpdateAptStatus(apt.id, 'done')}
+                            className="btn-secondary h-8 px-3 text-xs"
+                          >
+                            {t.waiting.finishConsult}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </section>
+
+          {/* Upcoming Follow-Ups — 5 columns */}
+          <section className="card flex flex-col overflow-hidden lg:col-span-5">
+            <header className="flex h-14 items-center justify-between border-b border-line px-6">
+              <h2 className="type-h2 text-ink">{t.dashboard.upcomingFollowUps}</h2>
+            </header>
+
+            <div className="divide-y divide-line">
+              {upcomingFollowUps.length === 0 ? (
+                <p className="px-6 py-12 text-center text-sm text-ink-subtle">{t.common.noResults}</p>
+              ) : (
+                upcomingFollowUps.map((doc) => {
+                  const pt = patientMap.get(doc.patientId);
+                  if (!pt || !doc.followUpDate) return null;
+                  const waUrl = buildWhatsAppReminderUrl(pt, db.clinic, doc.followUpDate, lang);
+                  return (
+                    <div
+                      key={doc.id}
+                      className="flex items-center justify-between gap-4 px-6 py-4 transition-colors hover:bg-white/[0.025]"
+                    >
+                      <div className="min-w-0">
                         <button
                           type="button"
                           onClick={() => onSelectPatient(pt)}
-                          className="btn-ghost text-xs"
+                          className="truncate text-[14px] font-semibold text-ink hover:underline"
                         >
-                          {t.waiting.openFile}
+                          {pt.fullName}
                         </button>
-                      )}
-                      {apt.status === 'waiting' ? (
-                        <button
-                          type="button"
-                          onClick={() => onUpdateAptStatus(apt.id, 'in_consultation')}
-                          className="btn-primary px-3 py-1.5 text-xs"
-                        >
-                          {t.waiting.startConsult}
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => onUpdateAptStatus(apt.id, 'done')}
-                          className="btn-secondary px-3 py-1.5 text-xs"
-                        >
-                          {t.waiting.finishConsult}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </section>
-
-        {/* Upcoming Follow-Ups + WhatsApp reminders */}
-        <section className="card flex flex-col lg:col-span-5">
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-            <div className="flex items-center gap-2.5">
-              <CalendarClock className="h-4 w-4 text-clinical-700" />
-              <h2 className="text-sm font-bold text-slate-900">{t.dashboard.upcomingFollowUps}</h2>
-            </div>
-          </div>
-
-          <div className="divide-y divide-slate-100">
-            {upcomingFollowUps.length === 0 ? (
-              <p className="px-5 py-10 text-center text-sm text-slate-400">{t.common.noResults}</p>
-            ) : (
-              upcomingFollowUps.map((doc) => {
-                const pt = patientMap.get(doc.patientId);
-                if (!pt || !doc.followUpDate) return null;
-                const waUrl = buildWhatsAppReminderUrl(pt, db.clinic, doc.followUpDate, lang);
-                return (
-                  <div key={doc.id} className="flex items-center justify-between gap-3 px-5 py-3.5">
-                    <div className="min-w-0">
-                      <button
-                        type="button"
-                        onClick={() => onSelectPatient(pt)}
-                        className="truncate text-sm font-semibold text-slate-900 hover:text-clinical-700"
-                      >
-                        {pt.fullName}
-                      </button>
-                      <p className="text-xs text-slate-500">
-                        {t.paper.followUpLabel} :{' '}
-                        <strong className="text-slate-700">
+                        <p className="mt-1 font-mono text-xs text-ink-muted tabular-nums">
                           {formatDisplayDate(doc.followUpDate, lang)}
-                        </strong>
-                      </p>
+                        </p>
+                      </div>
+                      <a
+                        href={waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-secondary h-8 shrink-0 px-3 text-xs"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                        <span>WhatsApp</span>
+                      </a>
                     </div>
-                    <a
-                      href={waUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-clinical-200 bg-clinical-50 px-2.5 py-1.5 text-xs font-semibold text-clinical-800 transition-colors hover:bg-clinical-100"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">WhatsApp</span>
-                    </a>
-                  </div>
-                );
-              })
-            )}
+                  );
+                })
+              )}
+            </div>
+          </section>
+        </div>
+
+        {/* Recent Archived Documents — full-width editorial table */}
+        <section className="card overflow-hidden">
+          <header className="flex h-14 items-center justify-between border-b border-line px-6">
+            <h2 className="type-h2 text-ink">{t.dashboard.recentDocuments}</h2>
+            <button
+              type="button"
+              onClick={() => onNavigate('archive')}
+              className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted transition-colors hover:text-ink"
+            >
+              {t.nav.archive}
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+          </header>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-start text-[13px]">
+              <thead className="border-b border-line text-[11px] font-medium uppercase tracking-[0.07em] text-ink-subtle">
+                <tr>
+                  <th className="px-6 py-3 text-start">Document</th>
+                  <th className="px-4 py-3 text-start">{t.nav.patients}</th>
+                  <th className="px-4 py-3 text-start">Type</th>
+                  <th className="px-4 py-3 text-start">Date</th>
+                  <th className="px-6 py-3 text-end">{t.common.actions}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {recentDocs.map((doc) => {
+                  const pt = patientMap.get(doc.patientId);
+                  return (
+                    <tr key={doc.id} className="transition-colors hover:bg-white/[0.025]">
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => onOpenDoc(doc)}
+                            className="font-semibold text-ink hover:underline"
+                          >
+                            {doc.title}
+                          </button>
+                          {doc.ocrText && <span className="badge chip-accent">OCR</span>}
+                        </div>
+                      </td>
+                      <td className="px-4 py-4 text-ink-secondary">{pt?.fullName ?? '—'}</td>
+                      <td className="px-4 py-4">
+                        <span className="badge chip-neutral">{t.docTypes[doc.type]}</span>
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-4 font-mono text-xs text-ink-muted tabular-nums">
+                        {formatDisplayDate(doc.date, lang)}
+                      </td>
+                      <td className="px-6 py-4 text-end">
+                        <button
+                          type="button"
+                          onClick={() => onOpenDoc(doc)}
+                          className="text-xs font-medium text-ink-secondary transition-colors hover:text-[var(--accent)]"
+                        >
+                          {t.common.view}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </section>
       </div>
-
-      {/* Recent Archived Documents */}
-      <section className="card">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <h2 className="text-sm font-bold text-slate-900">{t.dashboard.recentDocuments}</h2>
-          <button
-            type="button"
-            onClick={() => onNavigate('archive')}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-clinical-700 hover:text-clinical-800"
-          >
-            {t.nav.archive}
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-start text-sm">
-            <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-5 py-2.5 text-start">Document</th>
-                <th className="px-4 py-2.5 text-start">{t.nav.patients}</th>
-                <th className="px-4 py-2.5 text-start">Type</th>
-                <th className="px-4 py-2.5 text-start">Date</th>
-                <th className="px-5 py-2.5 text-end">{t.common.actions}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {recentDocs.map((doc) => {
-                const pt = patientMap.get(doc.patientId);
-                return (
-                  <tr key={doc.id} className="transition-colors hover:bg-slate-50/70">
-                    <td className="px-5 py-3">
-                      <button
-                        type="button"
-                        onClick={() => onOpenDoc(doc)}
-                        className="font-semibold text-slate-900 hover:text-clinical-700"
-                      >
-                        {doc.title}
-                      </button>
-                      {doc.ocrText && (
-                        <span className="ms-2 badge bg-clinical-50 text-clinical-700">OCR</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">{pt?.fullName ?? '—'}</td>
-                    <td className="px-4 py-3">
-                      <span className="badge bg-slate-100 text-slate-700">{t.docTypes[doc.type]}</span>
-                    </td>
-                    <td className="px-4 py-3 text-slate-500">{formatDisplayDate(doc.date, lang)}</td>
-                    <td className="px-5 py-3 text-end">
-                      <button
-                        type="button"
-                        onClick={() => onOpenDoc(doc)}
-                        className="text-xs font-semibold text-clinical-700 hover:underline"
-                      >
-                        {t.common.view}
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
     </div>
   );
 }

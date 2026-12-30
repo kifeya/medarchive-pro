@@ -185,11 +185,11 @@ export function BillingView({
         : { label: 'CNAM', cls: 'bg-slate-100 text-slate-800' };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t.nav.billing}</h1>
-          <p className="mt-0.5 text-sm text-slate-500">
+          <h1 className="type-h1 text-ink">{t.nav.billing}</h1>
+          <p className="mt-1 text-sm text-ink-muted">
             Suivi des honoraires, reçus imprimables et export CSV comptable.
           </p>
         </div>
@@ -214,63 +214,65 @@ export function BillingView({
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="card p-5">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase text-slate-500">
+        <div className="card p-6">
+          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.07em] text-ink-muted">
             <span>{t.dashboard.todayRevenue}</span>
-            <Receipt className="h-4 w-4 text-clinical-700" />
+            <Receipt className="h-4 w-4" style={{ color: 'var(--accent)' }} />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+          <p className="mt-3 font-mono text-2xl font-semibold text-ink tabular-nums">
             {totals.todaySum.toFixed(0)} {db.clinic.currency}
           </p>
         </div>
-        <div className="card p-5">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase text-slate-500">
+        <div className="card p-6">
+          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.07em] text-ink-muted">
             <span>{t.dashboard.monthlyRevenue}</span>
-            <Wallet className="h-4 w-4 text-clinical-700" />
+            <Wallet className="h-4 w-4" style={{ color: 'var(--accent)' }} />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+          <p className="mt-3 font-mono text-2xl font-semibold text-ink tabular-nums">
             {totals.monthSum.toFixed(0)} {db.clinic.currency}
           </p>
         </div>
-        <div className="card p-5">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase text-slate-500">
+        <div className="card p-6">
+          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.07em] text-ink-muted">
             <span>Espèces / Carte</span>
-            <CreditCard className="h-4 w-4 text-slate-500" />
+            <CreditCard className="h-4 w-4 text-ink-subtle" />
           </div>
-          <p className="mt-2 text-lg font-bold text-slate-900">
+          <p className="mt-3 font-mono text-lg font-semibold text-ink tabular-nums">
             {totals.cashSum} / {totals.cardSum} {db.clinic.currency}
           </p>
         </div>
-        <div className="card p-5">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase text-slate-500">
+        <div className="card p-6">
+          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.07em] text-ink-muted">
             <span>Part CNAM</span>
-            <ShieldCheck className="h-4 w-4 text-slate-500" />
+            <ShieldCheck className="h-4 w-4 text-ink-subtle" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+          <p className="mt-3 font-mono text-2xl font-semibold text-ink tabular-nums">
             {totals.cnamSum.toFixed(0)} {db.clinic.currency}
           </p>
         </div>
       </div>
 
       {/* Inline SVG Revenue Chart + Method Distribution */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="card p-5 lg:col-span-8">
-          <h2 className="mb-4 text-sm font-bold text-slate-900">Évolution récente des recettes</h2>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="card p-6 lg:col-span-8">
+          <h2 className="type-h2 mb-4 text-ink">Évolution récente des recettes</h2>
           {dailySeries.length === 0 ? (
-            <p className="py-12 text-center text-xs text-slate-400">Aucune donnée financière</p>
+            <p className="py-12 text-center text-xs text-ink-subtle">Aucune donnée financière</p>
           ) : (
-            <div className="flex h-48 items-end justify-around gap-3 border-b border-slate-200 px-2 pb-2 pt-6">
+            <div className="flex h-48 items-end justify-around gap-4 border-b border-line px-2 pb-2 pt-6">
               {dailySeries.map(([day, val]) => {
                 const heightPct = Math.max(8, Math.round((val / maxBar) * 100));
                 return (
-                  <div key={day} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-                    <span className="text-[11px] font-bold text-slate-700">{val}</span>
+                  <div key={day} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                    <span className="font-mono text-[11px] font-semibold text-ink-secondary tabular-nums">
+                      {val}
+                    </span>
                     <div
-                      className="w-full max-w-[48px] rounded-t-lg bg-clinical-600 transition-all hover:bg-clinical-700"
-                      style={{ height: `${heightPct}%` }}
+                      className="w-full max-w-[44px] rounded-t-md transition-all opacity-90 hover:opacity-100"
+                      style={{ height: `${heightPct}%`, backgroundColor: 'var(--accent)' }}
                       title={`${day} : ${val} ${db.clinic.currency}`}
                     />
-                    <span className="text-[10.5px] font-medium text-slate-500">
+                    <span className="font-mono text-[10px] text-ink-muted tabular-nums">
                       {formatDisplayDate(day, lang).slice(0, 5)}
                     </span>
                   </div>
@@ -280,32 +282,35 @@ export function BillingView({
           )}
         </div>
 
-        <div className="card flex flex-col justify-between p-5 lg:col-span-4">
-          <h2 className="mb-3 text-sm font-bold text-slate-900">Répartition par mode</h2>
-          <div className="space-y-3">
+        <div className="card flex flex-col justify-between p-6 lg:col-span-4">
+          <h2 className="type-h2 mb-4 text-ink">Répartition par mode</h2>
+          <div className="space-y-4">
             {[
-              { label: 'Espèces', value: totals.cashSum, color: 'bg-clinical-600' },
-              { label: 'Carte bancaire', value: totals.cardSum, color: 'bg-sky-600' },
-              { label: 'Tiers payant CNAM', value: totals.cnamSum, color: 'bg-slate-600' },
+              { label: 'Espèces', value: totals.cashSum, color: 'var(--accent)' },
+              { label: 'Carte bancaire', value: totals.cardSum, color: '#64748b' },
+              { label: 'Tiers payant CNAM', value: totals.cnamSum, color: '#94a3b8' },
             ].map((item) => {
               const pct = totals.total > 0 ? Math.round((item.value / totals.total) * 100) : 0;
               return (
                 <div key={item.label}>
-                  <div className="mb-1 flex justify-between text-xs font-medium text-slate-700">
+                  <div className="mb-1.5 flex justify-between text-xs text-ink-secondary">
                     <span>{item.label}</span>
-                    <span className="font-bold">
+                    <span className="font-mono font-semibold text-ink tabular-nums">
                       {item.value} {db.clinic.currency} ({pct}%)
                     </span>
                   </div>
-                  <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-                    <div className={`h-full rounded-full ${item.color}`} style={{ width: `${pct}%` }} />
+                  <div className="h-2 overflow-hidden rounded-full bg-surface-muted">
+                    <div
+                      className="h-full rounded-full transition-all"
+                      style={{ width: `${pct}%`, backgroundColor: item.color }}
+                    />
                   </div>
                 </div>
               );
             })}
           </div>
-          <p className="mt-4 text-xs text-slate-400">
-            Total cumulé affiché : {totals.total.toFixed(2)} {db.clinic.currency}
+          <p className="mt-4 font-mono text-xs text-ink-muted tabular-nums">
+            Total cumulé : {totals.total.toFixed(2)} {db.clinic.currency}
           </p>
         </div>
       </div>

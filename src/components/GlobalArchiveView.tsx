@@ -77,12 +77,12 @@ export function GlobalArchiveView({
   }, [db.documents, patientMap, query, typeFilter, modeFilter]);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t.nav.archive}</h1>
-          <p className="mt-0.5 text-sm text-slate-500">
-            {docs.length} document(s) indexé(s) — recherche plein texte &amp; OCR
+          <h1 className="type-h1 text-ink">{t.nav.archive}</h1>
+          <p className="mt-1 text-sm text-ink-muted">
+            <span className="font-mono tabular-nums">{docs.length}</span> document(s) indexé(s) — recherche plein texte &amp; OCR
           </p>
         </div>
         <button type="button" onClick={onImportScan} className="btn-primary">
@@ -92,10 +92,10 @@ export function GlobalArchiveView({
       </div>
 
       {/* Filters */}
-      <div className="card space-y-3 p-4">
+      <div className="card space-y-4 p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
             <input
               type="text"
               value={query}
@@ -114,10 +114,10 @@ export function GlobalArchiveView({
                 key={m.id}
                 type="button"
                 onClick={() => setModeFilter(m.id as typeof modeFilter)}
-                className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                className={`rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
                   modeFilter === m.id
-                    ? 'bg-clinical-700 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)]'
+                    : 'border border-line bg-surface-muted text-ink-secondary hover:text-ink'
                 }`}
               >
                 {m.label}
@@ -133,10 +133,10 @@ export function GlobalArchiveView({
                 key={typeId}
                 type="button"
                 onClick={() => setTypeFilter(typeId)}
-                className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                   typeFilter === typeId
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'chip-accent border'
+                    : 'border border-line bg-surface-muted text-ink-secondary hover:text-ink'
                 }`}
               >
                 {typeId === 'all' ? t.common.filterAll : t.docTypes[typeId]}

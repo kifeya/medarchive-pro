@@ -143,18 +143,20 @@ export function PatientDetailView({
       <section className="card p-5">
         <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-clinical-700 text-lg font-bold text-white shadow-sm">
+            <div
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-line bg-surface-muted font-mono text-lg font-semibold text-ink"
+            >
               {getInitials(patient.fullName)}
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-xl font-bold tracking-tight text-slate-900">
+                <h1 className="type-h1 text-ink">
                   {patient.fullName}
                 </h1>
-                <span className="badge bg-slate-100 text-slate-700">
-                  {calculateAge(patient.dateOfBirth, lang)} ({patient.gender === 'F' ? 'F' : 'M'})
+                <span className="badge chip-neutral font-mono tabular-nums">
+                  {calculateAge(patient.dateOfBirth, lang)} · {patient.gender === 'F' ? 'F' : 'M'}
                 </span>
-                <span className="badge bg-clinical-50 text-clinical-800">
+                <span className="badge chip-accent font-mono">
                   {patient.bloodGroup}
                 </span>
               </div>
@@ -326,12 +328,12 @@ export function PatientDetailView({
         </div>
 
         {/* Triple-Mode Ordonnance Actions Bar + Medical Docs */}
-        <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-4 sm:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 border-t border-line pt-6 sm:grid-cols-4">
           <button
             type="button"
             id="patient-action-write-rx"
             onClick={() => onWritePrescription(patient.id)}
-            className="flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-clinical-700 px-3 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-clinical-800 active:scale-[0.98]"
+            className="btn-primary h-11 whitespace-nowrap px-4"
           >
             <FilePlus2 className="h-4 w-4 shrink-0" />
             <span>{t.patient.writePrescription}</span>
@@ -341,9 +343,9 @@ export function PatientDetailView({
             type="button"
             id="patient-action-scan"
             onClick={() => onImportScan(patient.id)}
-            className="flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold text-slate-800 shadow-sm transition-all hover:border-clinical-400 hover:bg-clinical-50/40"
+            className="btn-secondary h-11 whitespace-nowrap px-4"
           >
-            <ScanLine className="h-4 w-4 shrink-0 text-clinical-700" />
+            <ScanLine className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
             <span>{t.patient.importScan}</span>
           </button>
 
@@ -351,9 +353,9 @@ export function PatientDetailView({
             type="button"
             id="patient-action-camera"
             onClick={() => onPhoneCapture(patient.id)}
-            className="flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold text-slate-800 shadow-sm transition-all hover:border-clinical-400 hover:bg-clinical-50/40"
+            className="btn-secondary h-11 whitespace-nowrap px-4"
           >
-            <Camera className="h-4 w-4 shrink-0 text-clinical-700" />
+            <Camera className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
             <span>{t.patient.phoneCapture}</span>
           </button>
 
@@ -361,9 +363,9 @@ export function PatientDetailView({
             type="button"
             id="patient-action-med-docs"
             onClick={() => onMedicalDoc(patient.id)}
-            className="flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm font-semibold text-slate-800 transition-all hover:border-clinical-400 hover:bg-white"
+            className="btn-secondary h-11 whitespace-nowrap px-4"
           >
-            <FileSignature className="h-4 w-4 shrink-0 text-slate-600" />
+            <FileSignature className="h-4 w-4 shrink-0 text-ink-muted" />
             <span>{lang === 'fr' ? 'Docs médicaux' : t.patient.medicalDocs}</span>
           </button>
         </div>

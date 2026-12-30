@@ -49,11 +49,11 @@ export function GlobalSearchModal({
 
   return (
     <div
-      className="no-print fixed inset-0 z-[100] flex items-start justify-center bg-slate-900/45 p-4 pt-16 backdrop-blur-[2px] animate-fade-in"
+      className="no-print fixed inset-0 z-[100] flex items-start justify-center bg-black/65 p-4 pt-16 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-modal animate-slide-up"
+        className="glass-modal w-full max-w-2xl overflow-hidden animate-slide-up"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

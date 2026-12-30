@@ -35,6 +35,13 @@ import { ToastContainer, type ToastMessage } from './components/Toast';
 export function App() {
   const [db, setDb] = useState<MedArchiveDatabase>(() => dbService.load());
   const [lang, setLang] = useState<Language>('fr');
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      return localStorage.getItem('medarchive_theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
   const [currentUserId, setCurrentUserId] = useState<string>(
     () => db.users[0]?.id ?? 'user-doc-1'
   );
@@ -82,6 +89,16 @@ export function App() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   }, [lang]);
+
+  // Sync dark/light class on <html>
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      localStorage.setItem('medarchive_theme', theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
 
   // Global Cmd/Ctrl + K search shortcut
   useEffect(() => {
@@ -291,9 +308,11 @@ export function App() {
       activeNav={activeNav}
       waitingCount={waitingCount}
       lang={lang}
+      theme={theme}
       t={t}
       onNavigate={(nav) => setActiveNav(nav)}
       onChangeLang={setLang}
+      onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
       onSwitchUser={handleSwitchUser}
       onOpenSearch={() => setSearchOpen(true)}
       onNewPatient={() => setPatientModal({ open: true, patient: null })}
