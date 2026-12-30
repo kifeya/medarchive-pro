@@ -397,10 +397,10 @@ export function DashboardView({
             <table className="w-full text-start text-[13px]">
               <thead className="border-b border-line text-[11px] font-medium uppercase tracking-[0.07em] text-ink-subtle">
                 <tr>
-                  <th className="px-6 py-3 text-start">Document</th>
+                  <th className="px-6 py-3 text-start">{lang === 'ar' ? 'الوثيقة' : 'Document'}</th>
                   <th className="px-4 py-3 text-start">{t.nav.patients}</th>
-                  <th className="px-4 py-3 text-start">Type</th>
-                  <th className="px-4 py-3 text-start">Date</th>
+                  <th className="px-4 py-3 text-start">{lang === 'ar' ? 'النوع' : 'Type'}</th>
+                  <th className="px-4 py-3 text-start">{lang === 'ar' ? 'التاريخ' : 'Date'}</th>
                   <th className="px-6 py-3 text-end">{t.common.actions}</th>
                 </tr>
               </thead>
