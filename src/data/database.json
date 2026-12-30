@@ -1,0 +1,520 @@
+{
+  "version": "1.0.0",
+  "clinic": {
+    "id": "clinic-1",
+    "name": "Cabinet Dr. Ahmed Ben Ali",
+    "doctorName": "Dr. Ahmed Ben Ali",
+    "specialty": "Médecin Généraliste",
+    "orderNumber": "N° 12458",
+    "city": "Tunis",
+    "address": "12 Avenue Habib Bourguiba, 1001 Tunis",
+    "phone": "+216 71 000 000",
+    "email": "contact@cabinet-benali.tn",
+    "workingHours": "Lun–Ven : 08h30–17h00 | Sam : 08h30–13h00",
+    "motto": "La rigueur médicale au service de votre santé",
+    "emergencyNote": "En cas d'urgence vitale, composez le 190 (SAMU).",
+    "defaultFee": 60,
+    "currency": "TND",
+    "logoUrl": "",
+    "stampUrl": "",
+    "updatedAt": "2026-12-30T08:00:00Z"
+  },
+  "users": [
+    {
+      "id": "user-doc-1",
+      "name": "Dr. Ahmed Ben Ali",
+      "email": "ahmed.benali@cabinet-benali.tn",
+      "role": "doctor",
+      "title": "Médecin Généraliste — Admin",
+      "avatarInitials": "AB",
+      "color": "#0F766E"
+    },
+    {
+      "id": "user-sec-1",
+      "name": "Sonia Trabelsi",
+      "email": "accueil@cabinet-benali.tn",
+      "role": "secretary",
+      "title": "Secrétaire Médicale",
+      "avatarInitials": "ST",
+      "color": "#334155"
+    }
+  ],
+  "patients": [
+    {
+      "id": "pat-1",
+      "fullName": "Fatma Khelifi",
+      "cin": "08452190",
+      "dateOfBirth": "1974-05-14",
+      "gender": "F",
+      "phone": "+216 52 340 112",
+      "email": "fatma.khelifi@email.tn",
+      "address": "24 Rue de la Liberté, El Menzah 6, Tunis",
+      "bloodGroup": "A+",
+      "insuranceNumber": "CNAM-4489201-F",
+      "emergencyContact": {
+        "name": "Mehdi Khelifi",
+        "phone": "+216 98 122 440",
+        "relation": "Époux"
+      },
+      "allergies": ["Pénicilline", "Amoxicilline"],
+      "chronicConditions": ["Diabète de type 2", "Hypertension artérielle"],
+      "longTermMedications": ["Metformine 850 mg (2/j)", "Ramipril 5 mg (1/j)"],
+      "surgicalHistory": ["Cholécystectomie (2018)"],
+      "createdAt": "2026-09-12T09:30:00Z",
+      "updatedAt": "2026-12-28T10:15:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "pat-2",
+      "fullName": "Mohamed Gharbi",
+      "cin": "04119834",
+      "dateOfBirth": "1965-02-09",
+      "gender": "M",
+      "phone": "+216 98 612 775",
+      "email": "m.gharbi@gnet.tn",
+      "address": "8 Rue Alain Savary, Mutuelleville, Tunis",
+      "bloodGroup": "O+",
+      "insuranceNumber": "CNAM-2019453-M",
+      "emergencyContact": {
+        "name": "Salma Gharbi",
+        "phone": "+216 55 889 102",
+        "relation": "Fille"
+      },
+      "allergies": ["Aspirine / AINS"],
+      "chronicConditions": ["Hypertension artérielle", "Dyslipidémie"],
+      "longTermMedications": ["Amlodipine 5 mg", "Atorvastatine 20 mg"],
+      "surgicalHistory": ["Pose stent coronaire (2022)"],
+      "createdAt": "2026-08-03T11:00:00Z",
+      "updatedAt": "2026-12-20T14:40:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "pat-3",
+      "fullName": "Yasmine Jaziri",
+      "cin": "11673420",
+      "dateOfBirth": "1996-11-23",
+      "gender": "F",
+      "phone": "+216 24 780 901",
+      "email": "yasmine.jaziri@outlook.com",
+      "address": "Appartement 4, Résidence Les Jasmins, Ariana",
+      "bloodGroup": "B+",
+      "insuranceNumber": "MUT-772109-J",
+      "emergencyContact": {
+        "name": "Riadh Jaziri",
+        "phone": "+216 22 451 090",
+        "relation": "Père"
+      },
+      "allergies": [],
+      "chronicConditions": ["Hypothyroïdie fruste"],
+      "longTermMedications": ["Lévothyroxine 50 µg"],
+      "surgicalHistory": [],
+      "createdAt": "2026-10-15T15:20:00Z",
+      "updatedAt": "2026-12-27T09:10:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "pat-4",
+      "fullName": "Youssef Haddad",
+      "cin": "09234517",
+      "dateOfBirth": "2019-06-30",
+      "gender": "M",
+      "phone": "+216 50 119 480",
+      "email": "parents.haddad@email.tn",
+      "address": "15 Impasse des Oliviers, La Marsa, Tunis",
+      "bloodGroup": "O-",
+      "insuranceNumber": "CNAM-9901842-H",
+      "emergencyContact": {
+        "name": "Ines Haddad",
+        "phone": "+216 50 119 480",
+        "relation": "Mère"
+      },
+      "allergies": ["Arachides"],
+      "chronicConditions": ["Asthme léger intermittent"],
+      "longTermMedications": ["Salbutamol spray (si besoin)"],
+      "surgicalHistory": [],
+      "createdAt": "2026-11-01T10:00:00Z",
+      "updatedAt": "2026-12-29T16:10:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "pat-5",
+      "fullName": "Kamel Bouazizi",
+      "cin": "05981244",
+      "dateOfBirth": "1983-08-17",
+      "gender": "M",
+      "phone": "+216 29 505 318",
+      "email": "kamel.bouazizi@pro.tn",
+      "address": "31 Avenue Jean Jaurès, Tunis",
+      "bloodGroup": "AB+",
+      "insuranceNumber": "CNAM-3328190-B",
+      "emergencyContact": {
+        "name": "Nadia Bouazizi",
+        "phone": "+216 29 505 319",
+        "relation": "Épouse"
+      },
+      "allergies": ["Sulfamides"],
+      "chronicConditions": [],
+      "longTermMedications": [],
+      "surgicalHistory": ["Appendicectomie (2004)"],
+      "createdAt": "2026-11-18T14:15:00Z",
+      "updatedAt": "2026-12-26T11:30:00Z",
+      "deletedAt": null
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-1",
+      "patientId": "pat-1",
+      "type": "ordonnance",
+      "inputMode": "manual",
+      "title": "Ordonnance — Suivi diabète & HTA",
+      "date": "2026-12-28",
+      "city": "Tunis",
+      "paperSize": "A5",
+      "lang": "fr",
+      "medications": [
+        {
+          "id": "m-1",
+          "name": "Metformine (Glucophage)",
+          "dosage": "850 mg",
+          "form": "Comprimé",
+          "posology": "1 comprimé matin et soir à la fin des repas",
+          "duration": "30 jours (renouvelable 3 mois)"
+        },
+        {
+          "id": "m-2",
+          "name": "Ramipril",
+          "dosage": "5 mg",
+          "form": "Comprimé",
+          "posology": "1 comprimé le matin",
+          "duration": "30 jours (renouvelable 3 mois)"
+        },
+        {
+          "id": "m-3",
+          "name": "Azithromycine",
+          "dosage": "500 mg",
+          "form": "Comprimé",
+          "posology": "1 comprimé par jour (infection ORL — alternative sans pénicilline)",
+          "duration": "3 jours"
+        }
+      ],
+      "notes": "Hydratation régulière, autocontrôle glycémique 2x/semaine. Éviter les bêta-lactamines.",
+      "clinicalNote": "TA: 135/82 mmHg, Glycémie capillaire: 1,32 g/L. Bonne tolérance Metformine.",
+      "followUpDate": "2027-01-25",
+      "tags": ["diabète", "hta", "suivi", "chronique"],
+      "signedBy": "Dr. Ahmed Ben Ali",
+      "signedAt": "2026-12-28T10:15:00Z",
+      "isDraft": false,
+      "billing": {
+        "amount": 60,
+        "method": "cnam",
+        "status": "cnam_pending",
+        "receiptNumber": "REC-2026-104",
+        "paidAt": "2026-12-28T10:20:00Z"
+      },
+      "createdByUserId": "user-doc-1",
+      "createdByName": "Dr. Ahmed Ben Ali",
+      "createdAt": "2026-12-28T10:15:00Z",
+      "updatedAt": "2026-12-28T10:15:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "doc-2",
+      "patientId": "pat-1",
+      "type": "bilan",
+      "inputMode": "scan",
+      "title": "Bilan biologique — Laboratoire Pasteur",
+      "date": "2026-12-18",
+      "city": "Tunis",
+      "paperSize": "A4",
+      "notes": "HbA1c légèrement élevée à 7,2%. Fonction rénale conservée.",
+      "tags": ["bilan", "hba1c", "glycémie", "pasteur"],
+      "fileName": "bilan-pasteur-fatma-2026-12-18.svg",
+      "fileMimeType": "image/svg+xml",
+      "fileSizeBytes": 4200,
+      "ocrText": "LABORATOIRE D'ANALYSES MEDICALES PASTEUR\nDOSSIER N° LAB-2026-8841 — DATE: 18/12/2026\nPATIENT: FATMA KHELIFI\nGlycémie à jeun: 1.38 g/L (Réf: 0.70 - 1.10)\nHémoglobine glyquée HbA1c: 7.2 % (Réf: 4.0 - 6.0)\nCholestérol total: 2.12 g/L | HDL: 0.52 g/L | LDL: 1.31 g/L\nCréatininémie: 8.6 mg/L | TSH us: 2.14 mUI/L | CRP: 2.8 mg/L\nConclusion: Équilibre glycémique modérément perturbé.",
+      "ocrLang": "fra",
+      "createdByUserId": "user-sec-1",
+      "createdByName": "Sonia Trabelsi",
+      "createdAt": "2026-12-19T09:10:00Z",
+      "updatedAt": "2026-12-19T09:14:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "doc-3",
+      "patientId": "pat-2",
+      "type": "ordonnance",
+      "inputMode": "scan",
+      "title": "Ordonnance cardiologue — Dr. Mansouri",
+      "date": "2026-12-14",
+      "city": "Tunis",
+      "paperSize": "A4",
+      "notes": "Ordonnance externe numérisée pour renouvellement de traitement.",
+      "tags": ["cardiologie", "hta", "amlodipine", "atorvastatine"],
+      "fileName": "ordonnance-mansouri-gharbi.svg",
+      "fileMimeType": "image/svg+xml",
+      "fileSizeBytes": 3900,
+      "ocrText": "Dr. Karim Mansouri - Cardiologue N° 9842\nPatient: Mohamed Gharbi (61 ans)\n1. Amlodipine 5 mg - 1 comprimé le matin (3 mois)\n2. Atorvastatine 20 mg - 1 comprimé le soir au coucher\n3. Kardégic 75 mg - 1 sachet par jour à midi\nSurveillance tensionnelle à domicile et régime peu salé. Contrôle dans 3 mois.",
+      "ocrLang": "fra",
+      "billing": {
+        "amount": 60,
+        "method": "card",
+        "status": "paid",
+        "receiptNumber": "REC-2026-098",
+        "paidAt": "2026-12-14T11:30:00Z"
+      },
+      "createdByUserId": "user-doc-1",
+      "createdByName": "Dr. Ahmed Ben Ali",
+      "createdAt": "2026-12-14T11:25:00Z",
+      "updatedAt": "2026-12-14T11:25:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "doc-4",
+      "patientId": "pat-2",
+      "type": "radiologie",
+      "inputMode": "camera",
+      "title": "Radiographie thoracique PA — El Manar",
+      "date": "2026-11-22",
+      "city": "Tunis",
+      "paperSize": "A4",
+      "notes": "Cliché normal, pas de foyer parenchymateux évolutif ni d'épanchement pleural.",
+      "tags": ["radio", "thorax", "imagerie"],
+      "fileName": "radio-thorax-gharbi.svg",
+      "fileMimeType": "image/svg+xml",
+      "fileSizeBytes": 2800,
+      "ocrText": "RADIOGRAPHIE THORACIQUE PA - FACE\nCENTRE D'IMAGERIE EL MANAR - TUNIS\nDate: 22/11/2026. Index cardiothoracique normal. Champs pulmonaires libres.",
+      "ocrLang": "fra",
+      "createdByUserId": "user-sec-1",
+      "createdByName": "Sonia Trabelsi",
+      "createdAt": "2026-11-22T15:10:00Z",
+      "updatedAt": "2026-11-22T15:10:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "doc-5",
+      "patientId": "pat-3",
+      "type": "ordonnance",
+      "inputMode": "template",
+      "title": "Ordonnance — Bilan thyroïdien & traitement",
+      "date": "2026-12-27",
+      "city": "Tunis",
+      "paperSize": "A5",
+      "lang": "fr",
+      "medications": [
+        {
+          "id": "m-4",
+          "name": "Lévothyroxine (Levothyrox)",
+          "dosage": "50 µg",
+          "form": "Comprimé",
+          "posology": "1 comprimé le matin à jeun avec un verre d'eau (30 min avant le café)",
+          "duration": "30 jours (renouvelable 3 mois)"
+        }
+      ],
+      "notes": "Réaliser le dosage TSH us et FT4 à jeun avant le prochain contrôle.",
+      "clinicalNote": "Asthénie nettement améliorée. Pouls 72 bpm régulier.",
+      "followUpDate": "2027-01-12",
+      "tags": ["thyroïde", "tsh", "lévothyroxine"],
+      "signedBy": "Dr. Ahmed Ben Ali",
+      "signedAt": "2026-12-27T09:10:00Z",
+      "isDraft": false,
+      "billing": {
+        "amount": 60,
+        "method": "cash",
+        "status": "paid",
+        "receiptNumber": "REC-2026-102",
+        "paidAt": "2026-12-27T09:15:00Z"
+      },
+      "createdByUserId": "user-doc-1",
+      "createdByName": "Dr. Ahmed Ben Ali",
+      "createdAt": "2026-12-27T09:10:00Z",
+      "updatedAt": "2026-12-27T09:10:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "doc-6",
+      "patientId": "pat-5",
+      "type": "certificat",
+      "inputMode": "manual",
+      "title": "Certificat médical — Arrêt de travail (3 jours)",
+      "date": "2026-12-26",
+      "city": "Tunis",
+      "paperSize": "A4",
+      "lang": "fr",
+      "bodyText": "Je soussigné, Dr. Ahmed Ben Ali, Docteur en Médecine, certifie avoir examiné ce jour M. Kamel Bouazizi et déclare que son état de santé nécessite un arrêt de travail et repos médical de 3 jours, du 26/12/2026 au 28/12/2026 inclus.\n\nCertificat délivré à l'intéressé(e) pour servir et valoir ce que de droit.",
+      "certificateMeta": {
+        "subtype": "arret_travail",
+        "daysOff": 3,
+        "startDate": "2026-12-26",
+        "endDate": "2026-12-28"
+      },
+      "tags": ["certificat", "arrêt de travail", "repos"],
+      "signedBy": "Dr. Ahmed Ben Ali",
+      "signedAt": "2026-12-26T11:30:00Z",
+      "isDraft": false,
+      "billing": {
+        "amount": 50,
+        "method": "cash",
+        "status": "paid",
+        "receiptNumber": "REC-2026-101",
+        "paidAt": "2026-12-26T11:32:00Z"
+      },
+      "createdByUserId": "user-doc-1",
+      "createdByName": "Dr. Ahmed Ben Ali",
+      "createdAt": "2026-12-26T11:30:00Z",
+      "updatedAt": "2026-12-26T11:30:00Z",
+      "deletedAt": null
+    }
+  ],
+  "prescriptionTemplates": [
+    {
+      "id": "tpl-1",
+      "name": "Angine bactérienne",
+      "category": "ORL / Infectiologie",
+      "description": "Protocole adulte standard après TDR positif ou score de Mac Isaac élevé.",
+      "medications": [
+        {
+          "id": "tm-1",
+          "name": "Amoxicilline",
+          "dosage": "1 g",
+          "form": "Comprimé",
+          "posology": "1 comprimé matin et soir au cours des repas",
+          "duration": "6 jours"
+        },
+        {
+          "id": "tm-2",
+          "name": "Paracétamol (Doliprane)",
+          "dosage": "1000 mg",
+          "form": "Comprimé",
+          "posology": "1 comprimé toutes les 6 à 8 heures si fièvre ou douleur (max 4/j)",
+          "duration": "5 jours"
+        }
+      ],
+      "defaultNotes": "Boissons chaudes abondantes, repos. Consulter si fièvre persistante au-delà de 72h.",
+      "defaultFollowUpDays": 7,
+      "tags": ["angine", "orl", "fièvre", "adulte"],
+      "createdAt": "2026-09-01T08:00:00Z"
+    },
+    {
+      "id": "tpl-2",
+      "name": "Suivi HTA",
+      "category": "Cardiologie / Chronique",
+      "description": "Renouvellement trimestriel standard pour hypertension artérielle équilibrée.",
+      "medications": [
+        {
+          "id": "tm-3",
+          "name": "Amlodipine",
+          "dosage": "5 mg",
+          "form": "Comprimé",
+          "posology": "1 comprimé le matin",
+          "duration": "30 jours (renouvelable 3 mois)"
+        },
+        {
+          "id": "tm-4",
+          "name": "Ramipril",
+          "dosage": "5 mg",
+          "form": "Comprimé",
+          "posology": "1 comprimé le matin",
+          "duration": "30 jours (renouvelable 3 mois)"
+        }
+      ],
+      "defaultNotes": "Régime pauvre en sel, activité physique régulière. Relevé tensionnel matin et soir pendant 3 jours avant le contrôle.",
+      "defaultFollowUpDays": 90,
+      "tags": ["hta", "tension", "renouvellement"],
+      "createdAt": "2026-09-02T08:00:00Z"
+    },
+    {
+      "id": "tpl-3",
+      "name": "Bilan thyroïdien",
+      "category": "Endocrinologie",
+      "description": "Traitement substitutif initial et contrôle biologique TSH us / FT4.",
+      "medications": [
+        {
+          "id": "tm-5",
+          "name": "Lévothyroxine (Levothyrox)",
+          "dosage": "50 µg",
+          "form": "Comprimé",
+          "posology": "1 comprimé le matin à jeun avec un grand verre d'eau (30 min avant le repas)",
+          "duration": "30 jours (renouvelable 3 mois)"
+        }
+      ],
+      "defaultNotes": "À jeun strict. Contrôle biologique TSH ultra-sensible + T4 libre à 6 semaines.",
+      "defaultFollowUpDays": 42,
+      "tags": ["thyroïde", "tsh", "endocrinologie"],
+      "createdAt": "2026-09-05T08:00:00Z"
+    }
+  ],
+  "appointments": [
+    {
+      "id": "apt-1",
+      "patientId": "pat-4",
+      "reason": "Toux nocturne & sifflements (Asthme)",
+      "status": "in_consultation",
+      "priority": "urgent",
+      "arrivedAt": "2026-12-30T07:50:00Z",
+      "startedAt": "2026-12-30T08:05:00Z",
+      "fee": 60,
+      "paymentMethod": "cash",
+      "paymentStatus": "pending"
+    },
+    {
+      "id": "apt-2",
+      "patientId": "pat-1",
+      "reason": "Lecture bilan HbA1c & renouvellement HTA",
+      "status": "waiting",
+      "priority": "normal",
+      "arrivedAt": "2026-12-30T08:02:00Z",
+      "fee": 60,
+      "paymentMethod": "cnam",
+      "paymentStatus": "cnam_pending"
+    },
+    {
+      "id": "apt-3",
+      "patientId": "pat-3",
+      "reason": "Résultat contrôle thyroïdien",
+      "status": "done",
+      "priority": "normal",
+      "arrivedAt": "2026-12-30T07:20:00Z",
+      "startedAt": "2026-12-30T07:30:00Z",
+      "completedAt": "2026-12-30T07:48:00Z",
+      "fee": 60,
+      "paymentMethod": "card",
+      "paymentStatus": "paid"
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "log-1",
+      "userId": "user-doc-1",
+      "userName": "Dr. Ahmed Ben Ali",
+      "userRole": "doctor",
+      "action": "sign",
+      "entityType": "document",
+      "entityId": "doc-1",
+      "summary": "Ordonnance signée pour Fatma Khelifi (Suivi diabète & HTA)",
+      "timestamp": "2026-12-28T10:15:00Z"
+    },
+    {
+      "id": "log-2",
+      "userId": "user-doc-1",
+      "userName": "Dr. Ahmed Ben Ali",
+      "userRole": "doctor",
+      "action": "create",
+      "entityType": "document",
+      "entityId": "doc-5",
+      "summary": "Ordonnance créée via modèle « Bilan thyroïdien » pour Yasmine Jaziri",
+      "timestamp": "2026-12-27T09:10:00Z"
+    },
+    {
+      "id": "log-3",
+      "userId": "user-sec-1",
+      "userName": "Sonia Trabelsi",
+      "userRole": "secretary",
+      "action": "ocr",
+      "entityType": "document",
+      "entityId": "doc-2",
+      "summary": "Bilan Laboratoire Pasteur indexé par OCR (Fatma Khelifi)",
+      "timestamp": "2026-12-19T09:14:00Z"
+    }
+  ]
+}
