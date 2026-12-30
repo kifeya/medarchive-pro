@@ -41,7 +41,7 @@ export function HeroDateClockCard({ city, orderNumber, lang, theme }: HeroDateCl
   return (
     <div
       id="hero-date-clock"
-      className="relative inline-flex h-[92px] shrink-0 self-start items-stretch overflow-hidden rounded-[22px] backdrop-blur-2xl"
+      className="relative inline-flex min-h-[96px] shrink-0 self-start items-stretch overflow-hidden rounded-[22px] backdrop-blur-2xl lg:self-stretch"
       style={{
         border: isDark
           ? '1px solid rgba(255, 255, 255, 0.11)'
@@ -53,18 +53,18 @@ export function HeroDateClockCard({ city, orderNumber, lang, theme }: HeroDateCl
     >
       {/* Left Panel — Bold Day + Month + Year */}
       <div
-        className="flex w-[124px] shrink-0 flex-col items-center justify-center pe-8 ps-4"
+        className="flex w-[120px] shrink-0 flex-col items-center justify-center px-5"
         style={{
           background: isDark
             ? 'linear-gradient(155deg, #0f766e 0%, #0d5d57 58%, #0a423e 100%)'
             : 'linear-gradient(160deg, #2b353e 0%, #222a32 60%, #1b2228 100%)',
         }}
       >
-        <span className="font-sans text-[32px] font-bold leading-none tracking-[-0.04em] text-white tabular-nums">
+        <span className="font-sans text-[36px] font-bold leading-none tracking-[-0.04em] text-white tabular-nums">
           {day}
         </span>
         <span
-          className="mt-1.5 whitespace-nowrap text-[10.5px] font-medium uppercase leading-none tracking-[0.11em] tabular-nums"
+          className="mt-2 whitespace-nowrap text-[11px] font-medium uppercase leading-none tracking-[0.11em] tabular-nums"
           style={{ color: isDark ? '#ccfbf1' : 'rgba(255, 255, 255, 0.72)' }}
         >
           {month} {year}
@@ -73,7 +73,7 @@ export function HeroDateClockCard({ city, orderNumber, lang, theme }: HeroDateCl
 
       {/* Right Panel — Dual-Weight Live Time + Clinic Identity */}
       <div
-        className="flex min-w-[208px] flex-col items-start justify-center pe-6 ps-9 text-start"
+        className="flex min-w-[200px] flex-col items-start justify-center px-7 text-start"
         style={{
           backgroundColor: isDark ? 'rgba(17, 23, 30, 0.88)' : 'rgba(251, 251, 250, 0.94)',
         }}
@@ -83,26 +83,26 @@ export function HeroDateClockCard({ city, orderNumber, lang, theme }: HeroDateCl
           className="flex items-baseline leading-none tabular-nums"
         >
           <span
-            className="text-[34px] font-bold tracking-[-0.035em]"
+            className="text-[38px] font-bold tracking-[-0.035em]"
             style={{ color: isDark ? '#f2f4f7' : '#232c34' }}
           >
             {hourStr}
           </span>
           <span
-            className="mx-0.5 text-[30px] font-light"
+            className="mx-0.5 text-[32px] font-light"
             style={{ color: isDark ? '#64748b' : '#94a3b8' }}
           >
             :
           </span>
           <span
-            className="text-[34px] font-extralight tracking-[-0.035em]"
+            className="text-[38px] font-extralight tracking-[-0.035em]"
             style={{ color: isDark ? '#cbd5e1' : '#3a444f' }}
           >
             {minutes}
           </span>
           {period && (
             <span
-              className="ms-1 text-[15px] font-semibold lowercase tracking-[-0.01em]"
+              className="ms-1.5 text-[16px] font-semibold lowercase tracking-[-0.01em]"
               style={{ color: isDark ? '#99f6e4' : '#232c34' }}
             >
               {period}
@@ -111,29 +111,12 @@ export function HeroDateClockCard({ city, orderNumber, lang, theme }: HeroDateCl
         </div>
 
         <p
-          className="mt-2 whitespace-nowrap font-mono text-[10.5px] font-medium uppercase leading-none tracking-[0.14em]"
+          className="mt-2 whitespace-nowrap font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em]"
           style={{ color: isDark ? '#7b8794' : '#76808c' }}
         >
           {city.toUpperCase()} · {orderNumber}
         </p>
       </div>
-
-      {/* Overlapping Frosted Glass Lens Straddling the Seam */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute start-[124px] top-1/2 z-10 h-[48px] w-[48px] -translate-x-1/2 -translate-y-1/2 rounded-full rtl:translate-x-1/2"
-        style={{
-          backgroundColor: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.30)',
-          backdropFilter: 'blur(3px)',
-          WebkitBackdropFilter: 'blur(3px)',
-          border: isDark
-            ? '1px solid rgba(255, 255, 255, 0.18)'
-            : '1px solid rgba(255, 255, 255, 0.55)',
-          boxShadow: isDark
-            ? '0 4px 18px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25)'
-            : '0 4px 18px rgba(15, 20, 25, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.72)',
-        }}
-      />
     </div>
   );
 }

@@ -150,7 +150,7 @@ export function DashboardView({
 
         <div className="relative mx-auto flex max-w-[1440px] flex-col justify-between gap-8 px-6 pb-8 pt-12 lg:px-8 lg:pt-14">
           {/* Row 1: Editorial Greeting (left) + Architectural Date Plaque (right) */}
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-stretch lg:justify-between">
             <h1 className="type-display text-ink">
               {t.dashboard.greeting},<br />
               <span className="text-ink-secondary">{db.clinic.doctorName}</span>
