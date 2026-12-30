@@ -163,14 +163,6 @@ export function DashboardView({
               <span className="text-ink-secondary">{db.clinic.doctorName}</span>
             </h1>
 
-            <p className="max-w-lg text-[15px] leading-[1.6] text-ink-secondary">
-              {lang === 'ar'
-                ? 'مساحة عمل سريرية هادئة لإدارة ملفات المرضى، الوصفات الرسمية A4/A5، المسح الضوئي OCR وقاعة الانتظار.'
-                : lang === 'en'
-                  ? 'A quiet clinical workspace for patient records, print-ready A4/A5 prescriptions, OCR archives, and live queue flow.'
-                  : 'Votre poste clinique hors-ligne : dossiers structurés, ordonnances officielles A4/A5, numérisation OCR et suivi de salle d’attente.'}
-            </p>
-
             {/* Restrained Action Bar */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
