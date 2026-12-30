@@ -338,8 +338,8 @@ export function LayoutShell({
           </div>
         </nav>
 
-        {/* Tactile Bottom Profile Card (inspired by reference card; mineral-teal glass palette) */}
-        <div className="p-2.5 pt-1">
+        {/* Tactile Bottom Profile Card (full-width flush 90° base when expanded; centered orb when collapsed) */}
+        <div className={isCollapsed ? 'p-2.5 pt-1' : 'p-0'}>
           {isCollapsed ? (
             <button
               type="button"
@@ -361,20 +361,20 @@ export function LayoutShell({
             </button>
           ) : (
             <div
-              className="rounded-[14px] p-4 shadow-sm"
+              className="w-full rounded-none p-5"
               style={{
                 background:
                   theme === 'dark'
                     ? 'linear-gradient(155deg, rgba(20, 184, 166, 0.24) 0%, rgba(15, 118, 110, 0.16) 55%, rgba(15, 22, 29, 0.94) 100%)'
                     : 'linear-gradient(155deg, #0f766e 0%, #0e655f 55%, #0a423e 100%)',
-                border:
+                borderTop:
                   theme === 'dark'
                     ? '1px solid rgba(45, 212, 191, 0.24)'
                     : '1px solid rgba(255, 255, 255, 0.14)',
                 boxShadow:
                   theme === 'dark'
                     ? 'inset 0 1px 0 rgba(255, 255, 255, 0.08)'
-                    : '0 10px 26px -12px rgba(15, 118, 110, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22)',
+                    : 'inset 0 1px 0 rgba(255, 255, 255, 0.22)',
               }}
             >
               <div className="flex items-center gap-3">
