@@ -27,6 +27,7 @@ import {
 interface DashboardViewProps {
   db: MedArchiveDatabase;
   lang: Language;
+  theme: 'dark' | 'light';
   t: TranslationStrings;
   onNavigate: (nav: NavSection) => void;
   onSelectPatient: (patient: Patient) => void;
@@ -41,6 +42,7 @@ interface DashboardViewProps {
 export function DashboardView({
   db,
   lang,
+  theme,
   t,
   onNavigate,
   onSelectPatient,
@@ -51,6 +53,7 @@ export function DashboardView({
   onOpenCamera,
   onUpdateAptStatus,
 }: DashboardViewProps) {
+  const isLight = theme === 'light';
   const activePatients = db.patients.filter((p) => !p.deletedAt);
   const activeDocs = db.documents.filter((d) => !d.deletedAt);
   const waitingList = db.appointments.filter((a) => a.status !== 'done');
@@ -59,10 +62,14 @@ export function DashboardView({
 
   const todayRevenue =
     activeDocs
-      .filter((d) => d.date === today && d.billing && d.billing.status === 'paid')
+      .filter((d) => d.date === today && d.billing)
       .reduce((sum, d) => sum + (d.billing?.amount ?? 0), 0) +
     db.appointments
-      .filter((a) => a.paymentStatus === 'paid' && a.arrivedAt.startsWith(today))
+      .filter(
+        (a) =>
+          (a.paymentStatus === 'paid' || a.paymentStatus === 'cnam_pending') &&
+          a.arrivedAt.startsWith(today)
+      )
       .reduce((sum, a) => sum + a.fee, 0);
 
   const monthlyRevenue =
@@ -70,7 +77,11 @@ export function DashboardView({
       .filter((d) => d.date.startsWith(currentMonth) && d.billing)
       .reduce((sum, d) => sum + (d.billing?.amount ?? 0), 0) +
     db.appointments
-      .filter((a) => a.paymentStatus === 'paid' && a.arrivedAt.startsWith(currentMonth))
+      .filter(
+        (a) =>
+          (a.paymentStatus === 'paid' || a.paymentStatus === 'cnam_pending') &&
+          a.arrivedAt.startsWith(currentMonth)
+      )
       .reduce((sum, a) => sum + a.fee, 0);
 
   const upcomingFollowUps = activeDocs
@@ -115,37 +126,42 @@ export function DashboardView({
   return (
     <div className="flex flex-col">
       {/* =================================================================
-       * FULL-BLEED ARCHITECTURAL HERO (edge-to-edge, 8pt vertical rhythm)
+       * FULL-BLEED ARCHITECTURAL HERO (Light daylight twin / Dark obsidian)
        * ================================================================= */}
-      <section className="relative w-full overflow-hidden border-b border-line bg-[#090c10]">
-        {/* Architectural frosted-glass background photography */}
+      <section className="relative w-full overflow-hidden border-b border-line bg-canvas">
+        <img
+          src="/hero-clinical-light.jpg"
+          alt=""
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-right transition-opacity duration-300 ${
+            isLight ? 'opacity-95' : 'opacity-0'
+          }`}
+        />
         <img
           src="/hero-clinical.jpg"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-85"
+          className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-right transition-opacity duration-300 ${
+            isLight ? 'opacity-0' : 'opacity-85'
+          }`}
         />
-        {/* Directional scrim guaranteeing WCAG AA/AAA text legibility */}
         <div
           className="pointer-events-none absolute inset-0"
           style={{ background: 'var(--hero-scrim)' }}
         />
 
-        {/* Hero inner content — 8pt rhythm (32px / 48px / 64px) */}
         <div className="relative mx-auto flex max-w-[1440px] flex-col justify-between gap-12 px-6 pb-8 pt-12 lg:px-8 lg:pt-16">
           <div className="max-w-2xl space-y-6">
-            {/* Editorial metadata line — zero pulsing biscuit pills */}
-            <p className="type-eyebrow font-mono text-[#a4b0be]">
+            <p className="type-eyebrow font-mono text-ink-muted">
               {db.clinic.city.toUpperCase()} · {formatDisplayDate(today, lang)} · {db.clinic.orderNumber}
             </p>
 
-            {/* Harmonic display headline */}
-            <h1 className="type-display text-[#f2f4f7]">
+            <h1 className="type-display text-ink">
               {t.dashboard.greeting},<br />
-              <span className="text-[#c8d0da]">{db.clinic.doctorName}</span>
+              <span className="text-ink-secondary">{db.clinic.doctorName}</span>
             </h1>
 
-            <p className="max-w-lg text-[15px] leading-[1.6] text-[#9aa4b2]">
+            <p className="max-w-lg text-[15px] leading-[1.6] text-ink-secondary">
               {lang === 'ar'
                 ? 'مساحة عمل سريرية هادئة لإدارة ملفات المرضى، الوصفات الرسمية A4/A5، المسح الضوئي OCR وقاعة الانتظار.'
                 : lang === 'en'
@@ -153,12 +169,12 @@ export function DashboardView({
                   : 'Votre poste clinique hors-ligne : dossiers structurés, ordonnances officielles A4/A5, numérisation OCR et suivi de salle d’attente.'}
             </p>
 
-            {/* Action Hierarchy: 1 solid porcelain primary + 3 subtle glass secondary */}
+            {/* Restrained Action Bar */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => onNewPrescription()}
-                className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-[#f2f4f7] px-5 text-[13px] font-semibold text-[#090c10] transition-all hover:bg-white active:scale-[0.98]"
+                className="btn-primary h-11 px-5"
               >
                 <FilePlus2 className="h-4 w-4" />
                 <span>{t.topbar.newPrescription.replace('+ ', '')}</span>
@@ -167,52 +183,55 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onOpenScan()}
-                className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-white/15 bg-white/[0.06] px-4 text-[13px] font-medium text-[#f2f4f7] backdrop-blur-md transition-all hover:border-white/25 hover:bg-white/[0.1]"
+                className="btn-secondary h-11 px-4 backdrop-blur-md"
               >
-                <ScanLine className="h-4 w-4 text-[#5eead4]" />
+                <ScanLine className="h-4 w-4" style={{ color: 'var(--accent)' }} />
                 <span>{t.patient.importScan}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onOpenCamera()}
-                className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-white/15 bg-white/[0.06] px-4 text-[13px] font-medium text-[#f2f4f7] backdrop-blur-md transition-all hover:border-white/25 hover:bg-white/[0.1]"
+                className="btn-secondary h-11 px-4 backdrop-blur-md"
               >
-                <Camera className="h-4 w-4 text-[#5eead4]" />
+                <Camera className="h-4 w-4" style={{ color: 'var(--accent)' }} />
                 <span>{t.patient.phoneCapture}</span>
               </button>
 
               <button
                 type="button"
                 onClick={onNewPatient}
-                className="inline-flex h-11 items-center gap-2 rounded-[10px] px-4 text-[13px] font-medium text-[#cbd5e1] transition-colors hover:bg-white/[0.06] hover:text-white"
+                className="btn-secondary h-11 px-4 backdrop-blur-md"
               >
-                <UserPlus className="h-4 w-4" />
+                <UserPlus className="h-4 w-4 text-ink-secondary" />
                 <span>{t.topbar.newPatient.replace('+ ', '')}</span>
               </button>
             </div>
           </div>
 
-          {/* Floating Layered Glass Metrics Rail (8pt grid, hairline vertical dividers) */}
-          <div className="grid grid-cols-2 divide-y divide-white/[0.08] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0f141a]/65 backdrop-blur-2xl sm:grid-cols-4 sm:divide-x sm:divide-y-0 rtl:sm:divide-x-reverse shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_48px_-20px_rgba(0,0,0,0.7)]">
+          {/* Signature Unified Hairline-Divided Glass Metric Rail */}
+          <div className="glass-rail grid grid-cols-2 divide-y divide-line sm:grid-cols-4 sm:divide-x sm:divide-y-0 rtl:sm:divide-x-reverse">
             {heroMetrics.map((m) => (
               <button
                 key={m.label}
                 type="button"
                 onClick={m.action}
-                className="group flex flex-col justify-between gap-3 p-6 text-start transition-colors hover:bg-white/[0.04]"
+                className="glass-rail-cell glass-rail-cell-interactive group"
               >
                 <div className="flex w-full items-center justify-between gap-2">
-                  <span className="type-eyebrow text-[#8b96a5]">{m.label}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-[#5b6573] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#5eead4]" />
+                  <span className="type-eyebrow text-ink-muted">{m.label}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent)]" />
                 </div>
                 <div>
-                  <p className="font-mono text-[28px] font-semibold leading-none tracking-[-0.03em] text-[#f2f4f7] tabular-nums">
+                  <p className="font-mono text-[28px] font-semibold leading-none tracking-[-0.03em] text-ink tabular-nums">
                     {m.value}
                   </p>
-                  <p className="mt-2 flex items-center gap-1.5 text-xs text-[#7b8794]">
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-muted">
                     {m.accent && (
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#2dd4bf]" />
+                      <span
+                        className="h-1.5 w-1.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: 'var(--accent)' }}
+                      />
                     )}
                     <span className="truncate">{m.meta}</span>
                   </p>
@@ -224,11 +243,11 @@ export function DashboardView({
       </section>
 
       {/* =================================================================
-       * LOWER OPERATIONAL WORKSPACE (8pt rhythm: 24px/32px padding & gaps)
+       * LOWER OPERATIONAL WORKSPACE (8pt rhythm)
        * ================================================================= */}
       <div className="mx-auto w-full max-w-[1440px] space-y-6 p-6 lg:p-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Active Waiting Queue — 7 columns */}
+          {/* Active Waiting Queue — 7 cols */}
           <section className="card flex flex-col overflow-hidden lg:col-span-7">
             <header className="flex h-14 items-center justify-between border-b border-line px-6">
               <div className="flex items-center gap-3">
@@ -254,7 +273,7 @@ export function DashboardView({
                   return (
                     <div
                       key={apt.id}
-                      className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 transition-colors hover:bg-white/[0.025]"
+                      className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 transition-colors hover:bg-surface-muted/60"
                     >
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -325,7 +344,7 @@ export function DashboardView({
             </div>
           </section>
 
-          {/* Upcoming Follow-Ups — 5 columns */}
+          {/* Upcoming Follow-Ups — 5 cols */}
           <section className="card flex flex-col overflow-hidden lg:col-span-5">
             <header className="flex h-14 items-center justify-between border-b border-line px-6">
               <h2 className="type-h2 text-ink">{t.dashboard.upcomingFollowUps}</h2>
@@ -342,7 +361,7 @@ export function DashboardView({
                   return (
                     <div
                       key={doc.id}
-                      className="flex items-center justify-between gap-4 px-6 py-4 transition-colors hover:bg-white/[0.025]"
+                      className="flex items-center justify-between gap-4 px-6 py-4 transition-colors hover:bg-surface-muted/60"
                     >
                       <div className="min-w-0">
                         <button
@@ -373,7 +392,7 @@ export function DashboardView({
           </section>
         </div>
 
-        {/* Recent Archived Documents — full-width editorial table */}
+        {/* Recent Archived Documents */}
         <section className="card overflow-hidden">
           <header className="flex h-14 items-center justify-between border-b border-line px-6">
             <h2 className="type-h2 text-ink">{t.dashboard.recentDocuments}</h2>
@@ -402,7 +421,7 @@ export function DashboardView({
                 {recentDocs.map((doc) => {
                   const pt = patientMap.get(doc.patientId);
                   return (
-                    <tr key={doc.id} className="transition-colors hover:bg-white/[0.025]">
+                    <tr key={doc.id} className="transition-colors hover:bg-surface-muted/60">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2.5">
                           <button
@@ -426,9 +445,10 @@ export function DashboardView({
                         <button
                           type="button"
                           onClick={() => onOpenDoc(doc)}
-                          className="text-xs font-medium text-ink-secondary transition-colors hover:text-[var(--accent)]"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-ink-secondary transition-colors hover:text-[var(--accent)]"
                         >
-                          {t.common.view}
+                          <span>{t.common.view}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
                         </button>
                       </td>
                     </tr>

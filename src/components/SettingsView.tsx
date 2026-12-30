@@ -507,18 +507,30 @@ export function SettingsView({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 text-center">
-              <div className="rounded-xl bg-slate-50 p-3">
-                <p className="text-lg font-bold text-slate-900">{db.patients.filter((p) => !p.deletedAt).length}</p>
-                <p className="text-[11px] text-slate-500">Patients</p>
+            <div className="glass-rail grid grid-cols-3 divide-x divide-line rtl:divide-x-reverse">
+              <div className="glass-rail-cell px-4 py-4">
+                <div className="flex w-full items-center justify-between">
+                  <span className="type-eyebrow text-ink-muted">Patients</span>
+                </div>
+                <p className="font-mono text-2xl font-semibold text-ink tabular-nums">
+                  {db.patients.filter((p) => !p.deletedAt).length}
+                </p>
               </div>
-              <div className="rounded-xl bg-slate-50 p-3">
-                <p className="text-lg font-bold text-slate-900">{db.documents.filter((d) => !d.deletedAt).length}</p>
-                <p className="text-[11px] text-slate-500">Documents</p>
+              <div className="glass-rail-cell px-4 py-4">
+                <div className="flex w-full items-center justify-between">
+                  <span className="type-eyebrow text-ink-muted">Documents</span>
+                </div>
+                <p className="font-mono text-2xl font-semibold text-ink tabular-nums">
+                  {db.documents.filter((d) => !d.deletedAt).length}
+                </p>
               </div>
-              <div className="rounded-xl bg-slate-50 p-3">
-                <p className="text-lg font-bold text-slate-900">{db.prescriptionTemplates.length}</p>
-                <p className="text-[11px] text-slate-500">Modèles</p>
+              <div className="glass-rail-cell px-4 py-4">
+                <div className="flex w-full items-center justify-between">
+                  <span className="type-eyebrow text-ink-muted">Modèles</span>
+                </div>
+                <p className="font-mono text-2xl font-semibold text-ink tabular-nums">
+                  {db.prescriptionTemplates.length}
+                </p>
               </div>
             </div>
 

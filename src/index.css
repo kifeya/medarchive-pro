@@ -8,43 +8,47 @@
  * ============================================================================ */
 
 :root {
-  /* Light Mode (Architectural Warm Alabaster) */
-  --bg-canvas: #f4f4f1;
-  --bg-sunken: #eaeae5;
-  --bg-elevated: rgba(255, 255, 255, 0.86);
-  --glass-layer-1: rgba(250, 250, 248, 0.88);
-  --glass-layer-2: rgba(255, 255, 255, 0.76);
+  /* Light Mode (Warm Swiss Alabaster + Pearlescent Layered Glass) */
+  --bg-canvas: #f3f2ee;
+  --bg-sunken: #eae8e2;
+  --bg-elevated: rgba(255, 255, 255, 0.88);
+  --glass-layer-1: rgba(249, 248, 245, 0.88);
+  --glass-layer-2: rgba(255, 255, 255, 0.72);
   --glass-layer-3: rgba(255, 255, 255, 0.96);
-  --glass-specular: rgba(255, 255, 255, 0.9);
-  --border-hairline: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.16);
+  --glass-rail-bg: rgba(255, 255, 255, 0.66);
+  --glass-rail-hover: rgba(255, 255, 255, 0.9);
+  --glass-specular: rgba(255, 255, 255, 0.95);
+  --border-hairline: rgba(15, 20, 25, 0.085);
+  --border-strong: rgba(15, 20, 25, 0.16);
 
   --ink-primary: #0f1419;
-  --ink-secondary: #475467;
-  --ink-muted: #667085;
-  --ink-subtle: #98a2b3;
+  --ink-secondary: #424c58;
+  --ink-muted: #66707d;
+  --ink-subtle: #9099a6;
 
   --cta-bg: #0f1419;
-  --cta-hover: #1d2530;
-  --cta-ink: #f8fafc;
+  --cta-hover: #1e2630;
+  --cta-ink: #f8f8f5;
 
   --accent: #0f766e;
-  --accent-soft: rgba(15, 118, 110, 0.1);
-  --accent-border: rgba(15, 118, 110, 0.24);
+  --accent-soft: rgba(15, 118, 110, 0.09);
+  --accent-border: rgba(15, 118, 110, 0.22);
 
-  --alert-red-bg: rgba(220, 38, 38, 0.09);
-  --alert-red-border: rgba(220, 38, 38, 0.26);
+  --alert-red-bg: rgba(220, 38, 38, 0.08);
+  --alert-red-border: rgba(220, 38, 38, 0.24);
   --alert-red-ink: #b91c1c;
 
-  --alert-amber-bg: rgba(217, 119, 6, 0.1);
-  --alert-amber-border: rgba(217, 119, 6, 0.28);
-  --alert-amber-ink: #b45309;
+  --alert-amber-bg: rgba(217, 119, 6, 0.09);
+  --alert-amber-border: rgba(217, 119, 6, 0.26);
+  --alert-amber-ink: #a16207;
 
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.75);
-  --shadow-elevated: 0 8px 24px -8px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  --shadow-modal: 0 32px 72px -16px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --hero-scrim: linear-gradient(90deg, rgba(10, 13, 16, 0.88) 0%, rgba(10, 13, 16, 0.72) 52%, rgba(10, 13, 16, 0.35) 100%);
-  --ambient-glow: radial-gradient(900px circle at 10% -10%, rgba(15, 118, 110, 0.06), transparent 60%);
+  --shadow-card: 0 1px 2px rgba(15, 20, 25, 0.035), 0 10px 28px -16px rgba(15, 20, 25, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --shadow-rail: 0 1px 2px rgba(15, 20, 25, 0.04), 0 18px 40px -22px rgba(15, 20, 25, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --shadow-elevated: 0 12px 30px -12px rgba(15, 20, 25, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --shadow-modal: 0 32px 72px -16px rgba(15, 20, 25, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --hero-scrim: linear-gradient(90deg, rgba(243, 242, 238, 0.92) 0%, rgba(243, 242, 238, 0.72) 52%, rgba(243, 242, 238, 0.16) 100%);
+  --ambient-glow: radial-gradient(960px circle at 85% -10%, rgba(15, 118, 110, 0.045), transparent 60%),
+    radial-gradient(720px circle at 0% 100%, rgba(180, 170, 150, 0.09), transparent 55%);
 }
 
 html.dark {
@@ -55,9 +59,11 @@ html.dark {
   --glass-layer-1: rgba(11, 15, 20, 0.86);
   --glass-layer-2: rgba(20, 26, 34, 0.64);
   --glass-layer-3: rgba(18, 23, 30, 0.92);
+  --glass-rail-bg: rgba(15, 20, 26, 0.66);
+  --glass-rail-hover: rgba(255, 255, 255, 0.045);
   --glass-specular: rgba(255, 255, 255, 0.08);
-  --border-hairline: rgba(255, 255, 255, 0.075);
-  --border-strong: rgba(255, 255, 255, 0.15);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
 
   --ink-primary: #f2f4f7;
   --ink-secondary: #a4b0be;
@@ -81,6 +87,7 @@ html.dark {
   --alert-amber-ink: #fcd34d;
 
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.02), 0 8px 24px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-rail: 0 20px 48px -20px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --shadow-elevated: 0 16px 36px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.09);
   --shadow-modal: 0 40px 96px -20px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   --hero-scrim: linear-gradient(90deg, rgba(9, 12, 16, 0.94) 0%, rgba(9, 12, 16, 0.78) 54%, rgba(9, 12, 16, 0.38) 100%);
@@ -108,6 +115,11 @@ html.dark {
     background-image: var(--ambient-glow);
     background-attachment: fixed;
     color: var(--ink-primary);
+  }
+
+  /* Unified architectural hairline weight for ALL Lucide icons */
+  svg.lucide {
+    stroke-width: 1.5;
   }
 
   input,
@@ -166,30 +178,55 @@ html.dark {
   .type-eyebrow {
     font-size: 0.6875rem; /* 11px */
     line-height: 1.2;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.085em;
     text-transform: uppercase;
     font-weight: 500;
+  }
+
+  /* ---------------- Signature Unified Hairline-Divided Glass Rail ---------------- */
+  .glass-rail {
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid var(--border-hairline);
+    background-color: var(--glass-rail-bg);
+    backdrop-filter: blur(24px) saturate(145%);
+    -webkit-backdrop-filter: blur(24px) saturate(145%);
+    box-shadow: var(--shadow-rail);
+  }
+
+  .glass-rail-cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 20px 24px;
+    text-align: start;
+    transition: background-color 150ms ease;
+  }
+
+  .glass-rail-cell-interactive:hover {
+    background-color: var(--glass-rail-hover);
   }
 
   /* ---------------- Layered Glass Surfaces ---------------- */
   .glass-sidebar {
     background-color: var(--glass-layer-1);
-    backdrop-filter: blur(24px) saturate(135%);
-    -webkit-backdrop-filter: blur(24px) saturate(135%);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
     border-color: var(--border-hairline);
   }
 
   .glass-topbar {
     background-color: var(--glass-layer-1);
-    backdrop-filter: blur(20px) saturate(135%);
-    -webkit-backdrop-filter: blur(20px) saturate(135%);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
     border-color: var(--border-hairline);
   }
 
   .card {
     background-color: var(--glass-layer-2);
-    backdrop-filter: blur(18px) saturate(125%);
-    -webkit-backdrop-filter: blur(18px) saturate(125%);
+    backdrop-filter: blur(18px) saturate(130%);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
     border: 1px solid var(--border-hairline);
     border-radius: 16px;
     box-shadow: var(--shadow-card);

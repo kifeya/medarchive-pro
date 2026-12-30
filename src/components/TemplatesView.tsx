@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import {
+  ArrowUpRight,
   Edit3,
   FilePlus2,
-  FileSignature,
   Lock,
   Plus,
   Trash2,
@@ -129,15 +129,15 @@ export function TemplatesView({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {db.prescriptionTemplates.map((tpl) => (
           <article key={tpl.id} className="card flex flex-col p-5 transition-shadow hover:shadow-elevated">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <span className="badge bg-clinical-50 text-clinical-800">{tpl.category}</span>
-                <h2 className="mt-2 text-base font-bold text-slate-900">{tpl.name}</h2>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="type-eyebrow text-ink-muted">{tpl.category}</p>
+                <h2 className="mt-2 text-base font-semibold tracking-[-0.01em] text-ink">{tpl.name}</h2>
                 {tpl.description && (
-                  <p className="mt-1 text-xs text-slate-500">{tpl.description}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">{tpl.description}</p>
                 )}
               </div>
-              <FileSignature className="h-5 w-5 shrink-0 text-clinical-600" />
+              <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-ink-subtle" />
             </div>
 
             <ul className="mt-4 flex-1 space-y-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-700">

@@ -3,10 +3,9 @@ import {
   Activity,
   AlertTriangle,
   ArrowLeft,
+  ArrowUpRight,
   Camera,
   Edit3,
-  FilePlus2,
-  FileSignature,
   FileText,
   Lock,
   Mail,
@@ -219,154 +218,176 @@ export function PatientDetailView({
           </div>
         </div>
 
-        {/* Always-Visible Pinned Medical Background Header */}
-        <div className="mt-5 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2 xl:grid-cols-4">
+        {/* Always-Visible Pinned Medical Background — Unified Glass Rail */}
+        <div className="glass-rail mt-6 grid grid-cols-1 divide-y divide-line sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0 rtl:lg:divide-x-reverse">
           <div
-            className={`rounded-xl border p-3 ${
+            className="glass-rail-cell"
+            style={
               patient.allergies.length > 0
-                ? 'border-red-200 bg-red-50/80'
-                : 'border-slate-200 bg-slate-50/70'
-            }`}
+                ? { backgroundColor: 'var(--alert-red-bg)' }
+                : undefined
+            }
           >
-            <p
-              className={`mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${
-                patient.allergies.length > 0 ? 'text-red-700' : 'text-slate-500'
-              }`}
-            >
-              <ShieldAlert className="h-3.5 w-3.5" />
-              {t.patient.allergies}
-            </p>
+            <div className="flex w-full items-center justify-between gap-2">
+              <span
+                className="type-eyebrow"
+                style={{
+                  color: patient.allergies.length > 0 ? 'var(--alert-red-ink)' : 'var(--ink-muted)',
+                }}
+              >
+                {t.patient.allergies}
+              </span>
+              <ShieldAlert
+                className="h-3.5 w-3.5 shrink-0"
+                style={{
+                  color: patient.allergies.length > 0 ? 'var(--alert-red-ink)' : 'var(--ink-subtle)',
+                }}
+              />
+            </div>
             <div className="flex flex-wrap gap-1.5">
               {patient.allergies.length > 0 ? (
                 patient.allergies.map((a) => (
-                  <span
-                    key={a}
-                    className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-bold text-white"
-                  >
+                  <span key={a} className="badge chip-allergy font-semibold">
                     <AlertTriangle className="h-3 w-3" />
                     {a}
                   </span>
                 ))
               ) : (
-                <span className="text-xs font-medium text-slate-500">{t.patient.noAllergies}</span>
+                <span className="text-xs text-ink-muted">{t.patient.noAllergies}</span>
               )}
             </div>
           </div>
 
-          <div
-            className={`rounded-xl border p-3 ${
-              patient.chronicConditions.length > 0
-                ? 'border-amber-200 bg-amber-50/70'
-                : 'border-slate-200 bg-slate-50/70'
-            }`}
-          >
-            <p
-              className={`mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${
-                patient.chronicConditions.length > 0 ? 'text-amber-800' : 'text-slate-500'
-              }`}
-            >
-              <Activity className="h-3.5 w-3.5" />
-              {t.patient.chronicConditions}
-            </p>
+          <div className="glass-rail-cell">
+            <div className="flex w-full items-center justify-between gap-2">
+              <span className="type-eyebrow text-ink-muted">{t.patient.chronicConditions}</span>
+              <Activity className="h-3.5 w-3.5 shrink-0 text-ink-subtle" />
+            </div>
             <div className="flex flex-wrap gap-1.5">
               {patient.chronicConditions.length > 0 ? (
                 patient.chronicConditions.map((c) => (
-                  <span
-                    key={c}
-                    className="rounded-full border border-amber-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-amber-900"
-                  >
+                  <span key={c} className="badge chip-chronic">
                     {c}
                   </span>
                 ))
               ) : (
-                <span className="text-xs text-slate-400">{t.common.none}</span>
+                <span className="text-xs text-ink-subtle">{t.common.none}</span>
               )}
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-            <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-clinical-800">
-              <Pill className="h-3.5 w-3.5" />
-              {t.patient.longTermMeds}
-            </p>
+          <div className="glass-rail-cell">
+            <div className="flex w-full items-center justify-between gap-2">
+              <span className="type-eyebrow text-ink-muted">{t.patient.longTermMeds}</span>
+              <Pill className="h-3.5 w-3.5 shrink-0 text-ink-subtle" />
+            </div>
             <div className="flex flex-wrap gap-1.5">
               {patient.longTermMedications.length > 0 ? (
                 patient.longTermMedications.map((m) => (
-                  <span
-                    key={m}
-                    className="rounded-full border border-clinical-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-clinical-900"
-                  >
+                  <span key={m} className="badge chip-accent">
                     {m}
                   </span>
                 ))
               ) : (
-                <span className="text-xs text-slate-400">{t.common.none}</span>
+                <span className="text-xs text-ink-subtle">{t.common.none}</span>
               )}
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-            <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-              <Scissors className="h-3.5 w-3.5" />
-              {t.patient.surgicalHistory}
-            </p>
+          <div className="glass-rail-cell">
+            <div className="flex w-full items-center justify-between gap-2">
+              <span className="type-eyebrow text-ink-muted">{t.patient.surgicalHistory}</span>
+              <Scissors className="h-3.5 w-3.5 shrink-0 text-ink-subtle" />
+            </div>
             <div className="flex flex-wrap gap-1.5">
               {patient.surgicalHistory.length > 0 ? (
                 patient.surgicalHistory.map((s) => (
-                  <span
-                    key={s}
-                    className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-medium text-slate-700"
-                  >
+                  <span key={s} className="badge chip-neutral">
                     {s}
                   </span>
                 ))
               ) : (
-                <span className="text-xs text-slate-400">{t.common.none}</span>
+                <span className="text-xs text-ink-subtle">{t.common.none}</span>
               )}
             </div>
           </div>
         </div>
 
-        {/* Triple-Mode Ordonnance Actions Bar + Medical Docs */}
-        <div className="mt-6 grid grid-cols-2 gap-3 border-t border-line pt-6 sm:grid-cols-4">
+        {/* Triple-Mode Ordonnance Actions — Unified Hairline Glass Action Rail */}
+        <div className="glass-rail mt-4 grid grid-cols-2 divide-y divide-line sm:grid-cols-4 sm:divide-x sm:divide-y-0 rtl:sm:divide-x-reverse">
           <button
             type="button"
             id="patient-action-write-rx"
             onClick={() => onWritePrescription(patient.id)}
-            className="btn-primary h-11 whitespace-nowrap px-4"
+            className="glass-rail-cell glass-rail-cell-interactive group"
           >
-            <FilePlus2 className="h-4 w-4 shrink-0" />
-            <span>{t.patient.writePrescription}</span>
+            <div className="flex w-full items-center justify-between gap-2">
+              <span className="type-eyebrow text-ink-muted">01 · ORDONNANCE</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent)]" />
+            </div>
+            <div>
+              <p className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+                {t.patient.writePrescription}
+              </p>
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-muted">
+                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
+                <span>A4 / A5 officiel</span>
+              </p>
+            </div>
           </button>
 
           <button
             type="button"
             id="patient-action-scan"
             onClick={() => onImportScan(patient.id)}
-            className="btn-secondary h-11 whitespace-nowrap px-4"
+            className="glass-rail-cell glass-rail-cell-interactive group"
           >
-            <ScanLine className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
-            <span>{t.patient.importScan}</span>
+            <div className="flex w-full items-center justify-between gap-2">
+              <span className="type-eyebrow text-ink-muted">02 · SCANNER</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent)]" />
+            </div>
+            <div>
+              <p className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+                {t.patient.importScan}
+              </p>
+              <p className="mt-1 text-xs text-ink-muted">PDF, JPG, OCR</p>
+            </div>
           </button>
 
           <button
             type="button"
             id="patient-action-camera"
             onClick={() => onPhoneCapture(patient.id)}
-            className="btn-secondary h-11 whitespace-nowrap px-4"
+            className="glass-rail-cell glass-rail-cell-interactive group"
           >
-            <Camera className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
-            <span>{t.patient.phoneCapture}</span>
+            <div className="flex w-full items-center justify-between gap-2">
+              <span className="type-eyebrow text-ink-muted">03 · MOBILE</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent)]" />
+            </div>
+            <div>
+              <p className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+                {t.patient.phoneCapture}
+              </p>
+              <p className="mt-1 text-xs text-ink-muted">QR handoff direct</p>
+            </div>
           </button>
 
           <button
             type="button"
             id="patient-action-med-docs"
             onClick={() => onMedicalDoc(patient.id)}
-            className="btn-secondary h-11 whitespace-nowrap px-4"
+            className="glass-rail-cell glass-rail-cell-interactive group"
           >
-            <FileSignature className="h-4 w-4 shrink-0 text-ink-muted" />
-            <span>{lang === 'fr' ? 'Docs médicaux' : t.patient.medicalDocs}</span>
+            <div className="flex w-full items-center justify-between gap-2">
+              <span className="type-eyebrow text-ink-muted">04 · DOCUMENTS</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent)]" />
+            </div>
+            <div>
+              <p className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+                {lang === 'fr' ? 'Docs médicaux' : t.patient.medicalDocs}
+              </p>
+              <p className="mt-1 text-xs text-ink-muted">Certificat, bilan</p>
+            </div>
           </button>
         </div>
       </section>

@@ -1,12 +1,9 @@
 import { useMemo, useState } from 'react';
 import {
-  CreditCard,
+  ArrowUpRight,
   Download,
   Plus,
   Printer,
-  Receipt,
-  ShieldCheck,
-  Wallet,
   X,
 } from 'lucide-react';
 import type {
@@ -212,43 +209,61 @@ export function BillingView({
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="card p-6">
-          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.07em] text-ink-muted">
-            <span>{t.dashboard.todayRevenue}</span>
-            <Receipt className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+      {/* Unified Hairline-Divided Glass Metric Rail (matches luxury reference format) */}
+      <div className="glass-rail grid grid-cols-2 divide-y divide-line sm:grid-cols-4 sm:divide-x sm:divide-y-0 rtl:sm:divide-x-reverse">
+        <div className="glass-rail-cell">
+          <div className="flex w-full items-center justify-between gap-2">
+            <span className="type-eyebrow text-ink-muted">{t.dashboard.todayRevenue}</span>
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-subtle" />
           </div>
-          <p className="mt-3 font-mono text-2xl font-semibold text-ink tabular-nums">
-            {totals.todaySum.toFixed(0)} {db.clinic.currency}
-          </p>
+          <div>
+            <p className="font-mono text-[26px] font-semibold leading-none tracking-[-0.03em] text-ink tabular-nums">
+              {totals.todaySum.toFixed(0)} {db.clinic.currency}
+            </p>
+            <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-muted">
+              <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
+              <span>Journalier</span>
+            </p>
+          </div>
         </div>
-        <div className="card p-6">
-          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.07em] text-ink-muted">
-            <span>{t.dashboard.monthlyRevenue}</span>
-            <Wallet className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+
+        <div className="glass-rail-cell">
+          <div className="flex w-full items-center justify-between gap-2">
+            <span className="type-eyebrow text-ink-muted">{t.dashboard.monthlyRevenue}</span>
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-subtle" />
           </div>
-          <p className="mt-3 font-mono text-2xl font-semibold text-ink tabular-nums">
-            {totals.monthSum.toFixed(0)} {db.clinic.currency}
-          </p>
+          <div>
+            <p className="font-mono text-[26px] font-semibold leading-none tracking-[-0.03em] text-ink tabular-nums">
+              {totals.monthSum.toFixed(0)} {db.clinic.currency}
+            </p>
+            <p className="mt-2 text-xs text-ink-muted">Mois en cours</p>
+          </div>
         </div>
-        <div className="card p-6">
-          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.07em] text-ink-muted">
-            <span>Espèces / Carte</span>
-            <CreditCard className="h-4 w-4 text-ink-subtle" />
+
+        <div className="glass-rail-cell">
+          <div className="flex w-full items-center justify-between gap-2">
+            <span className="type-eyebrow text-ink-muted">Espèces / Carte</span>
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-subtle" />
           </div>
-          <p className="mt-3 font-mono text-lg font-semibold text-ink tabular-nums">
-            {totals.cashSum} / {totals.cardSum} {db.clinic.currency}
-          </p>
+          <div>
+            <p className="font-mono text-[22px] font-semibold leading-none tracking-[-0.025em] text-ink tabular-nums">
+              {totals.cashSum} / {totals.cardSum} {db.clinic.currency}
+            </p>
+            <p className="mt-2 text-xs text-ink-muted">Encaissement direct</p>
+          </div>
         </div>
-        <div className="card p-6">
-          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.07em] text-ink-muted">
-            <span>Part CNAM</span>
-            <ShieldCheck className="h-4 w-4 text-ink-subtle" />
+
+        <div className="glass-rail-cell">
+          <div className="flex w-full items-center justify-between gap-2">
+            <span className="type-eyebrow text-ink-muted">Part CNAM</span>
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-subtle" />
           </div>
-          <p className="mt-3 font-mono text-2xl font-semibold text-ink tabular-nums">
-            {totals.cnamSum.toFixed(0)} {db.clinic.currency}
-          </p>
+          <div>
+            <p className="font-mono text-[26px] font-semibold leading-none tracking-[-0.03em] text-ink tabular-nums">
+              {totals.cnamSum.toFixed(0)} {db.clinic.currency}
+            </p>
+            <p className="mt-2 text-xs text-ink-muted">Tiers payant</p>
+          </div>
         </div>
       </div>
 

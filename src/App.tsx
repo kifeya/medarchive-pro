@@ -37,9 +37,9 @@ export function App() {
   const [lang, setLang] = useState<Language>('fr');
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
-      return localStorage.getItem('medarchive_theme') === 'light' ? 'light' : 'dark';
+      return localStorage.getItem('medarchive_theme_v2') === 'dark' ? 'dark' : 'light';
     } catch {
-      return 'dark';
+      return 'light';
     }
   });
   const [currentUserId, setCurrentUserId] = useState<string>(
@@ -94,7 +94,7 @@ export function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     try {
-      localStorage.setItem('medarchive_theme', theme);
+      localStorage.setItem('medarchive_theme_v2', theme);
     } catch {
       // ignore storage errors
     }
@@ -329,6 +329,7 @@ export function App() {
         <DashboardView
           db={db}
           lang={lang}
+          theme={theme}
           t={t}
           onNavigate={setActiveNav}
           onSelectPatient={openPatient}
