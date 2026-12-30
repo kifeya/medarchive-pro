@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   ArrowUpRight,
   MessageCircle,
+  Phone,
   Search,
   UserPlus,
 } from 'lucide-react';
@@ -365,16 +366,19 @@ export function DashboardView({
                   const pt = patientMap.get(doc.patientId);
                   if (!pt || !doc.followUpDate) return null;
                   const waUrl = buildWhatsAppReminderUrl(pt, db.clinic, doc.followUpDate, lang);
+                  const cleanTel = pt.phone ? pt.phone.replace(/[^\d+]/g, '') : '';
+                  const callLabel =
+                    lang === 'ar' ? 'اتصال' : lang === 'en' ? 'Call' : 'Appeler';
                   return (
                     <div
                       key={doc.id}
-                      className="flex items-center justify-between gap-4 px-6 py-4 transition-colors hover:bg-surface-muted/60"
+                      className="flex items-center justify-between gap-3 px-6 py-4 transition-colors hover:bg-surface-muted/60"
                     >
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <button
                           type="button"
                           onClick={() => onSelectPatient(pt)}
-                          className="truncate text-[14px] font-semibold text-ink hover:underline"
+                          className="block max-w-full truncate text-start text-[14px] font-semibold text-ink hover:underline"
                         >
                           {pt.fullName}
                         </button>
@@ -382,15 +386,35 @@ export function DashboardView({
                           {formatDisplayDate(doc.followUpDate, lang)}
                         </p>
                       </div>
-                      <a
-                        href={waUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-secondary h-8 shrink-0 px-3 text-xs"
-                      >
-                        <MessageCircle className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                        <span>WhatsApp</span>
-                      </a>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {cleanTel && (
+                          <a
+                            href={`tel:${cleanTel}`}
+                            id={`followup-call-${doc.id}`}
+                            title={pt.phone}
+                            aria-label={`${callLabel} ${pt.fullName}`}
+                            className="btn-secondary h-8 shrink-0 gap-1.5 px-2.5 text-xs"
+                          >
+                            <Phone className="h-3.5 w-3.5 text-ink-secondary" />
+                            <span>{callLabel}</span>
+                          </a>
+                        )}
+                        <a
+                          href={waUrl}
+                          id={`followup-wa-${doc.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={`WhatsApp · ${pt.phone}`}
+                          aria-label={`WhatsApp ${pt.fullName}`}
+                          className="btn-secondary h-8 shrink-0 gap-1.5 px-2.5 text-xs"
+                        >
+                          <MessageCircle
+                            className="h-3.5 w-3.5"
+                            style={{ color: 'var(--accent)' }}
+                          />
+                          <span>WhatsApp</span>
+                        </a>
+                      </div>
                     </div>
                   );
                 })
